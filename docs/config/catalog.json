@@ -1,0 +1,642 @@
+{
+ "_note": "Catalog. price = rental per booking (or per hour if pricing.itemPricing = 'perHour'), setup = one-off delivery + installation. model: 'proc:<id>' (built in) or 'glb:<path>'. print/screen: 'auto' or a material name inside the GLB.",
+ "categories": {
+  "display": "Display & signage",
+  "screens": "Screens",
+  "furniture": "Furniture & seating",
+  "catering": "Catering",
+  "plants": "Plants",
+  "decor": "Decor"
+ },
+ "items": [
+  {
+   "id": "reception_counter",
+   "name": "Welcome counter",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 220,
+   "setup": 150,
+   "model": "proc:reception_counter",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": "1.8 m counter with custom front graphic"
+  },
+  {
+   "id": "bf_reception",
+   "name": "B-Frame reception",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 180,
+   "setup": 120,
+   "model": "glb:models/catalog/bf_reception.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "rollup",
+   "name": "Roll-up banner",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 60,
+   "setup": 30,
+   "model": "proc:rollup",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": "85 × 200 cm"
+  },
+  {
+   "id": "beach_flag",
+   "name": "Beach flag",
+   "cat": "display",
+   "zones": [
+    "entrance"
+   ],
+   "price": 50,
+   "setup": 20,
+   "model": "proc:beach_flag",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": "3.4 m feather flag"
+  },
+  {
+   "id": "bf_one",
+   "name": "B-Frame shelf with graphic",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 90,
+   "setup": 50,
+   "model": "glb:models/catalog/bf_one.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ],
+   "desc": "110 × 220 cm modular shelf with back graphic"
+  },
+  {
+   "id": "bf_half",
+   "name": "B-Frame low shelf",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 60,
+   "setup": 40,
+   "model": "glb:models/catalog/bf_half.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_wall",
+   "name": "B-Frame combo wall",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 240,
+   "setup": 120,
+   "model": "glb:models/catalog/bf_wall.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_show",
+   "name": "B-Frame display cube",
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 50,
+   "setup": 30,
+   "model": "glb:models/catalog/bf_show.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_showcase",
+   "name": "B-Frame display set (4)",
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 180,
+   "setup": 80,
+   "model": "glb:models/catalog/bf_showcase.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "display_table",
+   "name": "Display showcase",
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 150,
+   "setup": 60,
+   "model": "proc:display_table",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": "Glass showcase with custom front"
+  },
+  {
+   "id": "pedestal",
+   "name": "Pedestal with product",
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 60,
+   "setup": 20,
+   "model": "proc:pedestal",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "pedestal_set",
+   "name": "Pedestal set (3)",
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 150,
+   "setup": 50,
+   "model": "proc:pedestal_set",
+   "mount": "floor"
+  },
+  {
+   "id": "poster_frame",
+   "name": "Poster frame (A0, wall)",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 40,
+   "setup": 20,
+   "model": "proc:poster_frame",
+   "mount": "wall",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "painting_hillside",
+   "name": "Framed picture (wall)",
+   "cat": "decor",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 50,
+   "setup": 20,
+   "model": "glb:models/catalog/painting_hillside.glb",
+   "mount": "wall",
+   "print": [
+    "Painting001"
+   ]
+  },
+  {
+   "id": "painting_freeform",
+   "name": "Canvas print (wall)",
+   "cat": "decor",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 45,
+   "setup": 20,
+   "model": "glb:models/catalog/painting_freeform.glb",
+   "mount": "wall",
+   "print": [
+    "Painting001.001"
+   ]
+  },
+  {
+   "id": "led_letters",
+   "name": "Illuminated logo box",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 140,
+   "setup": 60,
+   "model": "proc:led_letters",
+   "mount": "floor",
+   "screen": [
+    "auto"
+   ]
+  },
+  {
+   "id": "red_carpet",
+   "name": "Red carpet (6 m)",
+   "cat": "decor",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 120,
+   "setup": 80,
+   "model": "proc:red_carpet",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "stanchion",
+   "name": "Stanchion set",
+   "cat": "decor",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 40,
+   "setup": 10,
+   "model": "proc:stanchion",
+   "mount": "floor"
+  },
+  {
+   "id": "kiosk",
+   "name": "Touch kiosk",
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "entrance"
+   ],
+   "price": 300,
+   "setup": 100,
+   "model": "glb:models/catalog/kiosk.glb",
+   "mount": "floor",
+   "screen": [
+    "Material.012"
+   ]
+  },
+  {
+   "id": "tv_stand",
+   "name": "TV on stand (65\")",
+   "cat": "screens",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 220,
+   "setup": 80,
+   "model": "proc:tv_stand",
+   "mount": "floor",
+   "screen": [
+    "auto"
+   ]
+  },
+  {
+   "id": "bf_tv",
+   "name": "B-Frame TV counter",
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 320,
+   "setup": 120,
+   "model": "glb:models/catalog/bf_tv.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ],
+   "screen": [
+    "Chrome Clean"
+   ]
+  },
+  {
+   "id": "bf_tvmount",
+   "name": "B-Frame TV mount panel",
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 260,
+   "setup": 100,
+   "model": "glb:models/catalog/bf_tvmount.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "sofa_curved",
+   "name": "Curved sofa",
+   "cat": "furniture",
+   "zones": [
+    "lobby"
+   ],
+   "price": 250,
+   "setup": 80,
+   "model": "glb:models/catalog/sofa_curved.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "armchair",
+   "name": "Armchair",
+   "cat": "furniture",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 90,
+   "setup": 30,
+   "model": "proc:armchair",
+   "mount": "floor"
+  },
+  {
+   "id": "coffee_table",
+   "name": "Coffee table",
+   "cat": "furniture",
+   "zones": [
+    "lobby"
+   ],
+   "price": 60,
+   "setup": 20,
+   "model": "glb:models/catalog/coffee_table.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "cocktail_table",
+   "name": "Cocktail table",
+   "cat": "furniture",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 50,
+   "setup": 15,
+   "model": "proc:cocktail_table",
+   "mount": "floor"
+  },
+  {
+   "id": "chair",
+   "name": "Conference chair",
+   "cat": "furniture",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 15,
+   "setup": 5,
+   "model": "proc:chair",
+   "mount": "floor"
+  },
+  {
+   "id": "chair_row",
+   "name": "Chair row (6)",
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 85,
+   "setup": 15,
+   "model": "proc:chair_row",
+   "mount": "floor",
+   "desc": "Audience seating"
+  },
+  {
+   "id": "banquet_round",
+   "name": "Round banquet table + 8 chairs",
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 220,
+   "setup": 50,
+   "model": "proc:banquet_round",
+   "mount": "floor",
+   "desc": "For corporate dining"
+  },
+  {
+   "id": "long_table",
+   "name": "Long table with cloth",
+   "cat": "furniture",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 70,
+   "setup": 20,
+   "model": "proc:long_table",
+   "mount": "floor"
+  },
+  {
+   "id": "bean_bag",
+   "name": "Bean bag",
+   "cat": "furniture",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 30,
+   "setup": 5,
+   "model": "proc:bean_bag",
+   "mount": "floor"
+  },
+  {
+   "id": "yoga_mat",
+   "name": "Yoga mat",
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 25,
+   "setup": 5,
+   "model": "proc:yoga_mat",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "lectern",
+   "name": "Lectern",
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 80,
+   "setup": 20,
+   "model": "proc:lectern",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "stage",
+   "name": "Stage riser (4 × 2 m)",
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 400,
+   "setup": 200,
+   "model": "proc:stage",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "podium_round",
+   "name": "Round podium with LED (Ø3 m)",
+   "cat": "display",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 300,
+   "setup": 150,
+   "model": "proc:podium_round",
+   "mount": "floor"
+  },
+  {
+   "id": "car_podium",
+   "name": "Car on turntable",
+   "cat": "display",
+   "zones": [
+    "room"
+   ],
+   "price": 1200,
+   "setup": 600,
+   "model": "proc:car_podium",
+   "mount": "floor",
+   "desc": "Placeholder car – bring your own vehicle"
+  },
+  {
+   "id": "chocolate_fountain",
+   "name": "Chocolate fountain",
+   "cat": "catering",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 450,
+   "setup": 100,
+   "model": "proc:chocolate_fountain",
+   "mount": "floor",
+   "desc": "With table and fruit"
+  },
+  {
+   "id": "snack_table",
+   "name": "Snack / buffet table",
+   "cat": "catering",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 180,
+   "setup": 60,
+   "model": "proc:snack_table",
+   "mount": "floor"
+  },
+  {
+   "id": "palm",
+   "name": "Potted palm",
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 45,
+   "setup": 10,
+   "model": "glb:models/catalog/palm.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "dracaena",
+   "name": "Dracaena",
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 50,
+   "setup": 10,
+   "model": "glb:models/catalog/dracaena.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "pritchardia",
+   "name": "Fan palm in marble pot",
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 65,
+   "setup": 10,
+   "model": "glb:models/catalog/pritchardia.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "table_plant",
+   "name": "Table plant",
+   "cat": "plants",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 20,
+   "setup": 0,
+   "model": "glb:models/catalog/table_plant.glb",
+   "mount": "floor"
+  }
+ ]
+}

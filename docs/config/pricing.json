@@ -1,0 +1,35 @@
+{
+  "_note": "PLACEHOLDER PRICES \u2013 replace with real ones. All prices excl. VAT, in 'currency'. Venue and rehearsal are charged per hour. itemPricing: 'perEvent' (item rental once per booking) or 'perHour' (item rental x exhibition hours). contactEmail receives booking requests (mailto).",
+  "currency": "AED",
+  "locale": "en-AE",
+  "vatRate": 0.05,
+  "contactEmail": "info@kanvas.example",
+  "venue": {
+    "label": "Venue hire (full Kanvas)",
+    "hourlyRate": 1500,
+    "minHours": 2,
+    "maxHours": 16
+  },
+  "rehearsal": {
+    "label": "Rehearsal (venue + technician)",
+    "hourlyRate": 600,
+    "minHours": 1,
+    "maxHours": 8
+  },
+  "itemPricing": "perEvent",
+  "surfaces": {
+    "projection": {
+      "label": "projection content setup",
+      "setup": 450
+    },
+    "screen": {
+      "label": "screen content setup",
+      "setup": 100
+    },
+    "print": {
+      "label": "printed graphic",
+      "setup": 180
+    }
+  },
+  "itemPrintFee": 150
+}

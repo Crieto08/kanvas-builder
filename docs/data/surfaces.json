@@ -1,0 +1,134 @@
+{
+ "wall_left": {
+  "center": [
+   5.2237,
+   1.89,
+   4.1582
+  ],
+  "normal": [
+   -1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 10.85,
+  "height": 3.78,
+  "kind": "projection",
+  "zone": "room",
+  "label": "Left wall (projection)"
+ },
+ "wall_back": {
+  "center": [
+   -0.1973,
+   1.89,
+   9.5592
+  ],
+  "normal": [
+   0,
+   0,
+   -1
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 10.85,
+  "height": 3.78,
+  "kind": "projection",
+  "zone": "room",
+  "label": "Front wall (projection)"
+ },
+ "wall_right": {
+  "center": [
+   -5.6183,
+   1.89,
+   4.1582
+  ],
+  "normal": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 10.85,
+  "height": 3.78,
+  "kind": "projection",
+  "zone": "room",
+  "label": "Right wall (projection)"
+ },
+ "floor": {
+  "center": [
+   -0.1973,
+   0.004,
+   4.4816
+  ],
+  "normal": [
+   0,
+   1,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "width": 10.85,
+  "height": 10.1632,
+  "kind": "projection",
+  "zone": "room",
+  "label": "Floor (projection)"
+ },
+ "tv_lobby": {
+  "center": [
+   -5.4594,
+   1.7955,
+   -4.0237
+  ],
+  "normal": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 2.2075,
+  "height": 1.2394,
+  "kind": "screen",
+  "zone": "lobby",
+  "label": "Lobby TV"
+ },
+ "kiosk_lobby": {
+  "center": [
+   -2.6381,
+   1.461,
+   -5.8795
+  ],
+  "normal": [
+   0.6816,
+   0.0,
+   0.7317
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "width": 0.3389,
+  "height": 0.572,
+  "kind": "screen",
+  "zone": "lobby",
+  "label": "Kiosk screen"
+ }
+}
