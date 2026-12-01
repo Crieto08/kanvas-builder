@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MOBILE } from '../device.js';
+
+const BASE = import.meta.env.BASE_URL;
 
 /** Renders small catalog thumbnails off-screen, one at a time. */
 export class ThumbRenderer {
@@ -28,8 +31,18 @@ export class ThumbRenderer {
     this.cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   }
 
+  /** Pre-rendered thumbnails (public/thumbs/<id>.webp) are used first; only missing ones are
+   *  rendered live (desktop only, phones skip the second WebGL context to save memory). */
   request(def, cb) {
     if (this.cache.has(def.id)) return cb(this.cache.get(def.id));
+    if (this.static !== false) {
+      const url = `${BASE}thumbs/${def.id}.webp`;
+      const img = new Image();
+      img.onload = () => { this.cache.set(def.id, url); cb(url); };
+      img.onerror = () => { if (!MOBILE) { this.queue.push({ def, cb }); this.pump(); } };
+      img.src = url;
+      return;
+    }
     this.queue.push({ def, cb });
     this.pump();
   }
@@ -50,7 +63,7 @@ export class ThumbRenderer {
       this.cam.position.copy(c).addScaledVector(dir, dist);
       this.cam.lookAt(c);
       this.r.render(this.scene, this.cam);
-      const url = this.r.domElement.toDataURL('image/png');
+      const url = this.r.domElement.toDataURL(this.format || 'image/png', 0.86);
       this.scene.remove(obj);
       this.cache.set(def.id, url);
       cb(url);

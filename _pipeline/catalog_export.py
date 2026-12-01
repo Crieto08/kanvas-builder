@@ -69,6 +69,7 @@ ITEMS = {
     "coffee_table": ["Coffe table"],
     "palm": ["plant_93_02", "plant_93_03.001", "Object001.001"],
     "tree_vase": ["tree.003", "Blue_vase", "soil"],
+    "tree_vase_m": ["tree.003", "Blue_vase", "soil"],
     "bf_entrance": ["B-One_001"],
     "dracaena": ["House Plant Dracaena Lemon Lime"],
     "table_plant": ["Indoor Table  Plant"],
@@ -77,9 +78,13 @@ ITEMS = {
     "painting_hillside": ["telaio d", "telaio", "Tela", "SCREW.004"],
     "painting_freeform": ["Tela.001", "SCREW.001"],
 }
-THIN = {"tree_vase": 0.42}   # keep this share of leaf cards instead of collapse-decimating (no spikes)
-TARGET = {"tree_vase": 10**9, "palm": 30000, "dracaena": 30000, "pritchardia": 30000, "sofa_curved": 40000}
+THIN = {"tree_vase": 0.42, "tree_vase_m": 0.06}   # keep this share of leaf cards instead of collapse-decimating (no spikes)
+TARGET = {"tree_vase": 10**9, "tree_vase_m": 10**9, "palm": 30000, "dracaena": 30000, "pritchardia": 30000, "sofa_curved": 40000}
 
+import sys
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+if ONLY:
+    ITEMS = {k: v for k, v in ITEMS.items() if k in ONLY}
 meta = {}
 for key, names in ITEMS.items():
     src = [bpy.data.objects.get(n) for n in names]

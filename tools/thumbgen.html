@@ -1,0 +1,27 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<pre id="log">working…</pre>
+<script type="module">
+// Dev helper: renders every catalog item to a data URL (window.THUMBS) for public/thumbs/.
+// Run with `npx vite` and open /tools/thumbgen.html (used by tools/thumbgen.mjs).
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { Editor } from '../src/scene/editor.js';
+import { ThumbRenderer } from '../src/ui/thumbs.js';
+const base = '/';
+const catalog = await (await fetch(base + 'config/catalog.json')).json();
+const draco = new DRACOLoader(); draco.setDecoderPath(base + 'draco/');
+const gl = new GLTFLoader(); gl.setDRACOLoader(draco);
+const ed = Object.create(Editor.prototype);
+ed.templates = new Map();
+ed.v = { loadGLB: (p) => new Promise((res, rej) => gl.load(base + p, res, undefined, rej)) };
+const tr = new ThumbRenderer(ed, 256);
+tr.static = false; tr.format = 'image/webp';
+const out = {};
+const only = new URLSearchParams(location.search).get('only');
+const items = catalog.items.filter((d) => !only || only.split(',').includes(d.id));
+for (const d of items) {
+  await new Promise((res) => { const t = setTimeout(res, 120000); tr.request(d, (u) => { out[d.id] = u; clearTimeout(t); res(); }); });
+  document.getElementById('log').textContent = Object.keys(out).length + ' / ' + items.length;
+}
+window.THUMBS = out;
+</script></body></html>

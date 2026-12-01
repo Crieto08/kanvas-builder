@@ -3,6 +3,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { buildProcedural } from './items.js';
 import { clampToZones, zoneAt } from '../data/zones.js';
 import { fittedTexture } from './content.js';
+import { MOBILE, MAX_MODEL_TEX, limitImage } from '../device.js';
 
 const isTyping = () => ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
 
@@ -51,7 +52,27 @@ export class Editor extends EventTarget {
   // ------------------------------------------------------------------ model creation
   async template(path) {
     if (!this.templates.has(path)) {
-      this.templates.set(path, this.v.loadGLB(path).then((g) => g.scene));
+      this.templates.set(path, this.v.loadGLB(path).then((g) => {
+        if (MOBILE) {
+          // phones: shrink model textures so the GPU memory budget holds
+          const seen = new Set();
+          g.scene.traverse((o) => {
+            if (!o.isMesh) return;
+            for (const m of [].concat(o.material)) {
+              for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) {
+                const t = m[k];
+                if (!t || seen.has(t) || !t.image) continue;
+                seen.add(t);
+                const img = limitImage(t.image, MAX_MODEL_TEX);
+                if (img !== t.image) { t.image = img; t.needsUpdate = true; }
+              }
+              // normal/roughness detail is invisible at phone size: skip those uploads entirely
+              if (m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
+            }
+          });
+        }
+        return g.scene;
+      }));
     }
     return this.templates.get(path);
   }
@@ -64,7 +85,7 @@ export class Editor extends EventTarget {
       targets.print = inner.userData.print;
       targets.screen = inner.userData.screen;
     } else {
-      const tpl = await this.template(def.model.slice(4));
+      const tpl = await this.template((MOBILE && def.modelMobile ? def.modelMobile : def.model).slice(4));
       inner = tpl.clone(true);
       inner.traverse((o) => {
         if (!o.isMesh) return;

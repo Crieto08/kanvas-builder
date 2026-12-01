@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { limitImage, MOBILE } from '../device.js';
 
 /** Load an uploaded image/video File into a texture. */
 export async function contentFromFile(file) {
@@ -23,9 +24,9 @@ export async function contentFromFile(file) {
     i.onerror = rej;
     i.src = url;
   });
-  const texture = new THREE.Texture(img);
+  const texture = new THREE.Texture(limitImage(img));
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = MOBILE ? 4 : 8;
   texture.needsUpdate = true;
   return { kind: 'image', url, name: file.name, texture, aspect: img.naturalWidth / img.naturalHeight };
 }
@@ -69,9 +70,9 @@ export function contentFromPreset(p, url) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        const texture = new THREE.Texture(img);
+        const texture = new THREE.Texture(limitImage(img));
         texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 8;
+        texture.anisotropy = MOBILE ? 4 : 8;
         texture.needsUpdate = true;
         res({ kind: 'image', url, name: p.name, texture, aspect: img.naturalWidth / img.naturalHeight, preset: p.id, thumb: url.replace(/\.jpg$/, '_t.jpg') });
       };

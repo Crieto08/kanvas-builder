@@ -6,6 +6,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import { ZONES, ZONE_ORDER, zoneAt } from '../data/zones.js';
 import { FirstPersonNav, MapNav } from './navigation.js';
 import { buildSurroundings } from './surroundings.js';
+import { MOBILE } from '../device.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -18,13 +19,13 @@ export class Viewer extends EventTarget {
   constructor(host) {
     super();
     this.host = host;
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: MOBILE ? 'default' : 'high-performance', preserveDrawingBuffer: false }));
+    r.setPixelRatio(Math.min(window.devicePixelRatio, MOBILE ? 1.5 : 1.75));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.AgXToneMapping;
     r.toneMappingExposure = 1.15;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.VSMShadowMap;
+    r.shadowMap.type = MOBILE ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
     r.localClippingEnabled = true;
     host.appendChild(r.domElement);
     r.domElement.classList.add('viewport');
@@ -69,7 +70,7 @@ export class Viewer extends EventTarget {
     d.position.set(5, 16, -9);
     d.target.position.set(0, 0, -1);
     d.castShadow = true;
-    d.shadow.mapSize.set(4096, 4096);
+    d.shadow.mapSize.set(MOBILE ? 1024 : 4096, MOBILE ? 1024 : 4096);
     const c = d.shadow.camera;
     c.left = -16; c.right = 16; c.top = 16; c.bottom = -16; c.near = 1; c.far = 40;
     d.shadow.bias = -0.0006;
@@ -122,7 +123,7 @@ export class Viewer extends EventTarget {
     let done = 0;
     const tick = (label) => onProgress(++done / steps, label);
 
-    const sky = await this.loadTexture('textures/sky.jpg').catch(() => null);
+    const sky = await this.loadTexture(MOBILE ? 'textures/sky_m.jpg' : 'textures/sky.jpg').catch(() => null);
     if (sky) {
       sky.colorSpace = THREE.SRGBColorSpace;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), new THREE.ShaderMaterial({
@@ -152,10 +153,10 @@ export class Viewer extends EventTarget {
 
     await Promise.all(zones.map(async (z) => {
       try {
-        const [gltf, tex] = await Promise.all([this.loadGLB(`models/env_${z}.glb`), this.loadTexture(`textures/lm_${z}.jpg`)]);
+        const [gltf, tex] = await Promise.all([this.loadGLB(`models/env_${z}.glb`), this.loadTexture(`textures/lm_${z}${MOBILE ? '_m' : ''}.jpg`)]);
         tex.flipY = false;
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+        tex.anisotropy = MOBILE ? 4 : this.renderer.capabilities.getMaxAnisotropy();
         const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide });
         if (z === 'room') this.roomMat = mat;
         gltf.scene.traverse((o) => {

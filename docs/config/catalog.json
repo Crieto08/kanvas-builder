@@ -673,6 +673,7 @@
    "price": 45,
    "setup": 15,
    "model": "glb:models/catalog/tree_vase.glb",
+   "modelMobile": "glb:models/catalog/tree_vase_m.glb",
    "mount": "floor"
   }
  ]

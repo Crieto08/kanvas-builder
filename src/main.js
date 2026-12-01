@@ -6,6 +6,7 @@ import { UI } from './ui/ui.js';
 import { ZONES } from './data/zones.js';
 import { t } from './i18n.js';
 import { contentFromPreset } from './scene/content.js';
+import { MOBILE } from './device.js';
 
 const KEY = 'kanvas-builder-v3';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -27,11 +28,19 @@ async function boot() {
   };
 
   const viewer = new Viewer(document.getElementById('stage'));
+  viewer.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    console.error('[gl] context lost');
+    const n = document.createElement('div');
+    n.className = 'gl-lost';
+    n.innerHTML = 'The 3D view ran out of graphics memory. <button onclick="location.reload()">Reload</button>';
+    document.body.appendChild(n);
+  });
   const z = ZONES.entrance.view;
   viewer.nav.setView(z.eye, z.target);
   await viewer.loadVenue((f) => { bar.style.width = Math.round(f * 100) + '%'; });
 
-  console.info('[boot] venue loaded');
+  console.info('[boot] venue loaded', MOBILE ? '(mobile quality)' : '');
   const surfaces = new Surfaces(viewer);
   const editor = new Editor(viewer, catalog);
   editor.preset = presetContent;

@@ -10,13 +10,10 @@ Böngészős 3D rendezvénytervező a Kanvas helyszínhez. A látogató bejárha
 - **3 zóna** – Bejárat, Előtér, Vetítőterem; zónánként ajánlott katalógus (vagy „Összes”).
 - **Berendezés** – 42 elem (bútor, pult, B-Frame elemek, roll-up, kiosk, TV, csokiszökőkút, széksor, bankettasztal, jógamatrac, pódium, autó forgó pódiumon, növények…). Gizmóval mozgatható/forgatható (G / E / R / Del / Ctrl+D). Csak a felhasználó által lerakott elemek mozgathatók, a helyszín alapberendezése fix.
 - **Falra szerelhető elemek** – plakát, képek: kattints egy falra, utána a fal síkjában mozgatható.
-- **Alap berendezés** – a kinti fák, a bejárati B-Frame, a kanapé, a dohányzóasztal és a növények alapból a helyükön vannak, ingyenesek, de mozgathatók és törölhetők („Restore venue décor” visszarakja). Fix: TV, kiosk, recepciós pult.
-- **Kész grafikák** – minden kijelzőn/vetítőfelületen éles alapkép (`public/presets`, `public/config/presets.json`), galériából választható; saját feltöltés felárral. Előtéri fal: molinó / semmi / 2 keretes kép.
-- **Teremvilágítás** – Auto/On/Dim/Off; Auto módban vetítéskor besötétedik a terem, így látszik a tartalom.
 - **Saját grafika** – kép vagy videó (mp4/webm) a 3 vetítőfalra + padlóra, az előtéri TV-re, a kioskra, a falon lévő molinóra, a bejárati B-Frame táblára és minden nyomtatható/kijelzős tárgyra. A fájlok csak a böngészőben maradnak.
-- **Árajánlat** – óradíj × órák (helyszín) + főpróba óradíj × órák + tárgyak bérlése (alkalmanként, vagy `itemPricing: "perHour"` esetén óránként) + telepítés + grafikai felületek + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
-- **Órás foglalás** – nap + kezdési időpont + hány óra, külön a kiállításra és a főpróbára. A foglalt órák áthúzva, a részben foglalt napok jelölve; a főpróbának a kiállítás kezdete előtt véget kell érnie.
-- Angol felület (minden szöveg: `src/i18n.js`), mobilon is használható.
+- **Árajánlat** – napi bérleti díj × napok + tárgyak bérlése + telepítés + grafikai felületek + főpróba + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
+- **Naptár** – foglalt napok kiszürkítve; kiállítás kezdőnap (+ időtartam) és főpróba nap választása, ütközés-ellenőrzéssel.
+- **HU / EN** nyelv, mobilon is használható.
 
 ## Futtatás
 
@@ -37,13 +34,7 @@ npm run build    # statikus build a dist/ mappába
    git remote add origin https://github.com/Crieto08/kanvas-builder.git
    git push -u origin main
    ```
-2. Másold a `github-pages-deploy.yml` fájlt ide: `.github/workflows/deploy.yml` (mappákat hozd létre), commitold és pushold.
-3. GitHubon: **Settings → Pages → Source: GitHub Actions**. Ezután minden push buildel és kitelepít: `https://crieto08.github.io/kanvas-builder/`.
-
-## Online (GitHub Pages)
-
-Élő oldal: https://crieto08.github.io/kanvas-builder/ – a Pages a `main` ág `/docs` mappáját szolgálja ki.
-Módosítás után: `npm run build:pages`, majd commit + push (GitHub Desktop).
+2. GitHubon: **Settings → Pages → Source: GitHub Actions**. A `.github/workflows/deploy.yml` minden push után buildel és kitelepít: `https://crieto08.github.io/kanvas-builder/`.
 
 ## Beépítés a meglévő weboldalba
 
@@ -57,9 +48,9 @@ A build relatív útvonalakat használ (`base: './'`), így a `dist/` tartalma b
 
 | Fájl | Mit tartalmaz |
 |---|---|
-| `public/config/pricing.json` | **Helyőrző árak**: helyszín és főpróba óradíja, min/max órák, felületek díja, ÁFA, pénznem (`currency`, most AED), ajánlatkérő e-mail címe |
-| `public/config/catalog.json` | Katalógus: név, kategória, ajánlott zóna, bérleti ár, telepítési díj, modell |
-| `public/config/availability.json` | Nyitvatartás (`openFrom`/`openTo`), foglalt idősávok naponként (`"2026-12-04": [["09:00","18:00"]]`), zárva tartó napok, előfutási idő |
+| `public/config/pricing.json` | **Helyőrző árak**: napi helyszíndíj, főpróba, felületek díja, ÁFA, pénznem, ajánlatkérő e-mail címe |
+| `public/config/catalog.json` | Katalógus: név, kategória, ajánlott zóna, napi ár, telepítési díj, modell |
+| `public/config/availability.json` | Foglalt napok, zárva tartó napok, minimális előfutási idő |
 
 Élesben a foglaltságot és az ajánlatkérést érdemes backendre kötni (pl. Google Calendar / Airtable / saját API) – most mindkettő statikus JSON + mailto.
 
