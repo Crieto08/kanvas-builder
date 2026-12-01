@@ -1,0 +1,813 @@
+{
+ "_note": "Katalógus. price = bérleti díj / nap, setup = egyszeri szállítás+telepítés. model: 'proc:<id>' (beépített) vagy 'glb:<útvonal>'. print/screen: 'auto' vagy anyagnév a GLB-ben.",
+ "categories": {
+  "display": {
+   "hu": "Kiállítás & reklám",
+   "en": "Display & signage"
+  },
+  "screens": {
+   "hu": "Kijelzők",
+   "en": "Screens"
+  },
+  "furniture": {
+   "hu": "Bútor & ülőhely",
+   "en": "Furniture & seating"
+  },
+  "catering": {
+   "hu": "Catering",
+   "en": "Catering"
+  },
+  "plants": {
+   "hu": "Növények",
+   "en": "Plants"
+  },
+  "decor": {
+   "hu": "Dekoráció",
+   "en": "Decor"
+  }
+ },
+ "items": [
+  {
+   "id": "reception_counter",
+   "name": {
+    "hu": "Vendégváró pult",
+    "en": "Welcome counter"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 22000,
+   "setup": 15000,
+   "model": "proc:reception_counter",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": {
+    "hu": "1,8 m-es pult egyedi előlap-grafikával",
+    "en": "1.8 m counter with custom front graphic"
+   }
+  },
+  {
+   "id": "bf_reception",
+   "name": {
+    "hu": "B-Frame recepció",
+    "en": "B-Frame reception"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 18000,
+   "setup": 12000,
+   "model": "glb:models/catalog/bf_reception.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "rollup",
+   "name": {
+    "hu": "Roll-up banner",
+    "en": "Roll-up banner"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 6000,
+   "setup": 3000,
+   "model": "proc:rollup",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": {
+    "hu": "85 × 200 cm",
+    "en": "85 × 200 cm"
+   }
+  },
+  {
+   "id": "beach_flag",
+   "name": {
+    "hu": "Beach flag",
+    "en": "Beach flag"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance"
+   ],
+   "price": 5000,
+   "setup": 2000,
+   "model": "proc:beach_flag",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": {
+    "hu": "3,4 m magas zászló",
+    "en": "3.4 m feather flag"
+   }
+  },
+  {
+   "id": "bf_one",
+   "name": {
+    "hu": "B-Frame polc grafikával",
+    "en": "B-Frame shelf with graphic"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 9000,
+   "setup": 5000,
+   "model": "glb:models/catalog/bf_one.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ],
+   "desc": {
+    "hu": "110 × 220 cm moduláris polc, hátfali grafikával",
+    "en": "110 × 220 cm modular shelf with back graphic"
+   }
+  },
+  {
+   "id": "bf_half",
+   "name": {
+    "hu": "B-Frame alacsony polc",
+    "en": "B-Frame low shelf"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 6000,
+   "setup": 4000,
+   "model": "glb:models/catalog/bf_half.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_wall",
+   "name": {
+    "hu": "B-Frame kombinált fal",
+    "en": "B-Frame combo wall"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 24000,
+   "setup": 12000,
+   "model": "glb:models/catalog/bf_wall.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_show",
+   "name": {
+    "hu": "B-Frame bemutató kocka",
+    "en": "B-Frame display cube"
+   },
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 5000,
+   "setup": 3000,
+   "model": "glb:models/catalog/bf_show.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "bf_showcase",
+   "name": {
+    "hu": "B-Frame bemutató szett (4 db)",
+    "en": "B-Frame display set (4)"
+   },
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 18000,
+   "setup": 8000,
+   "model": "glb:models/catalog/bf_showcase.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "display_table",
+   "name": {
+    "hu": "Kiállító vitrin",
+    "en": "Display showcase"
+   },
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 15000,
+   "setup": 6000,
+   "model": "proc:display_table",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ],
+   "desc": {
+    "hu": "Üvegvitrin termékekhez, egyedi előlappal",
+    "en": "Glass showcase with custom front"
+   }
+  },
+  {
+   "id": "pedestal",
+   "name": {
+    "hu": "Posztamens termékmintával",
+    "en": "Pedestal with product"
+   },
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 6000,
+   "setup": 2000,
+   "model": "proc:pedestal",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "pedestal_set",
+   "name": {
+    "hu": "Posztamens szett (3 db)",
+    "en": "Pedestal set (3)"
+   },
+   "cat": "display",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 15000,
+   "setup": 5000,
+   "model": "proc:pedestal_set",
+   "mount": "floor"
+  },
+  {
+   "id": "poster_frame",
+   "name": {
+    "hu": "Plakát keret (A0, falra)",
+    "en": "Poster frame (A0, wall)"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 4000,
+   "setup": 2000,
+   "model": "proc:poster_frame",
+   "mount": "wall",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "painting_hillside",
+   "name": {
+    "hu": "Kép kerettel (falra)",
+    "en": "Framed picture (wall)"
+   },
+   "cat": "decor",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 5000,
+   "setup": 2000,
+   "model": "glb:models/catalog/painting_hillside.glb",
+   "mount": "wall",
+   "print": [
+    "Painting001"
+   ]
+  },
+  {
+   "id": "painting_freeform",
+   "name": {
+    "hu": "Vászonkép (falra)",
+    "en": "Canvas print (wall)"
+   },
+   "cat": "decor",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 4500,
+   "setup": 2000,
+   "model": "glb:models/catalog/painting_freeform.glb",
+   "mount": "wall",
+   "print": [
+    "Painting001.001"
+   ]
+  },
+  {
+   "id": "led_letters",
+   "name": {
+    "hu": "Világító logódoboz",
+    "en": "Illuminated logo box"
+   },
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 14000,
+   "setup": 6000,
+   "model": "proc:led_letters",
+   "mount": "floor",
+   "screen": [
+    "auto"
+   ]
+  },
+  {
+   "id": "red_carpet",
+   "name": {
+    "hu": "Vörös szőnyeg (6 m)",
+    "en": "Red carpet (6 m)"
+   },
+   "cat": "decor",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 12000,
+   "setup": 8000,
+   "model": "proc:red_carpet",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "stanchion",
+   "name": {
+    "hu": "Kordon (2 oszlop + kötél)",
+    "en": "Stanchion set"
+   },
+   "cat": "decor",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 4000,
+   "setup": 1000,
+   "model": "proc:stanchion",
+   "mount": "floor"
+  },
+  {
+   "id": "kiosk",
+   "name": {
+    "hu": "Érintőképernyős kiosk",
+    "en": "Touch kiosk"
+   },
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "entrance"
+   ],
+   "price": 30000,
+   "setup": 10000,
+   "model": "glb:models/catalog/kiosk.glb",
+   "mount": "floor",
+   "screen": [
+    "Material.012"
+   ]
+  },
+  {
+   "id": "tv_stand",
+   "name": {
+    "hu": "TV állvánnyal (65\")",
+    "en": "TV on stand (65\")"
+   },
+   "cat": "screens",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 22000,
+   "setup": 8000,
+   "model": "proc:tv_stand",
+   "mount": "floor",
+   "screen": [
+    "auto"
+   ]
+  },
+  {
+   "id": "bf_tv",
+   "name": {
+    "hu": "B-Frame TV pult",
+    "en": "B-Frame TV counter"
+   },
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 32000,
+   "setup": 12000,
+   "model": "glb:models/catalog/bf_tv.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ],
+   "screen": [
+    "Chrome Clean"
+   ]
+  },
+  {
+   "id": "bf_tvmount",
+   "name": {
+    "hu": "B-Frame TV-tartós panel",
+    "en": "B-Frame TV mount panel"
+   },
+   "cat": "screens",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 26000,
+   "setup": 10000,
+   "model": "glb:models/catalog/bf_tvmount.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ]
+  },
+  {
+   "id": "sofa_curved",
+   "name": {
+    "hu": "Íves kanapé",
+    "en": "Curved sofa"
+   },
+   "cat": "furniture",
+   "zones": [
+    "lobby"
+   ],
+   "price": 25000,
+   "setup": 8000,
+   "model": "glb:models/catalog/sofa_curved.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "armchair",
+   "name": {
+    "hu": "Fotel",
+    "en": "Armchair"
+   },
+   "cat": "furniture",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 9000,
+   "setup": 3000,
+   "model": "proc:armchair",
+   "mount": "floor"
+  },
+  {
+   "id": "coffee_table",
+   "name": {
+    "hu": "Dohányzóasztal",
+    "en": "Coffee table"
+   },
+   "cat": "furniture",
+   "zones": [
+    "lobby"
+   ],
+   "price": 6000,
+   "setup": 2000,
+   "model": "glb:models/catalog/coffee_table.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "cocktail_table",
+   "name": {
+    "hu": "Koktélasztal huzattal",
+    "en": "Cocktail table"
+   },
+   "cat": "furniture",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 5000,
+   "setup": 1500,
+   "model": "proc:cocktail_table",
+   "mount": "floor"
+  },
+  {
+   "id": "chair",
+   "name": {
+    "hu": "Konferenciaszék",
+    "en": "Conference chair"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 1500,
+   "setup": 300,
+   "model": "proc:chair",
+   "mount": "floor"
+  },
+  {
+   "id": "chair_row",
+   "name": {
+    "hu": "Széksor (6 szék)",
+    "en": "Chair row (6)"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 8500,
+   "setup": 1500,
+   "model": "proc:chair_row",
+   "mount": "floor",
+   "desc": {
+    "hu": "Nézőtér bemutatóhoz",
+    "en": "Audience seating"
+   }
+  },
+  {
+   "id": "banquet_round",
+   "name": {
+    "hu": "Kerek bankettasztal 8 székkel",
+    "en": "Round banquet table + 8 chairs"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 22000,
+   "setup": 5000,
+   "model": "proc:banquet_round",
+   "mount": "floor",
+   "desc": {
+    "hu": "Céges ebédhez, vacsorához",
+    "en": "For corporate dining"
+   }
+  },
+  {
+   "id": "long_table",
+   "name": {
+    "hu": "Hosszú asztal abrosszal",
+    "en": "Long table with cloth"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 7000,
+   "setup": 2000,
+   "model": "proc:long_table",
+   "mount": "floor"
+  },
+  {
+   "id": "bean_bag",
+   "name": {
+    "hu": "Babzsák",
+    "en": "Bean bag"
+   },
+   "cat": "furniture",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 3000,
+   "setup": 500,
+   "model": "proc:bean_bag",
+   "mount": "floor"
+  },
+  {
+   "id": "yoga_mat",
+   "name": {
+    "hu": "Jógamatrac",
+    "en": "Yoga mat"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 2500,
+   "setup": 300,
+   "model": "proc:yoga_mat",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "lectern",
+   "name": {
+    "hu": "Előadói pulpitus",
+    "en": "Lectern"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 8000,
+   "setup": 2000,
+   "model": "proc:lectern",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "stage",
+   "name": {
+    "hu": "Színpad (4 × 2 m)",
+    "en": "Stage riser (4 × 2 m)"
+   },
+   "cat": "furniture",
+   "zones": [
+    "room"
+   ],
+   "price": 40000,
+   "setup": 20000,
+   "model": "proc:stage",
+   "mount": "floor",
+   "print": [
+    "auto"
+   ]
+  },
+  {
+   "id": "podium_round",
+   "name": {
+    "hu": "Kerek pódium LED-csíkkal (Ø3 m)",
+    "en": "Round podium with LED (Ø3 m)"
+   },
+   "cat": "display",
+   "zones": [
+    "room",
+    "lobby"
+   ],
+   "price": 30000,
+   "setup": 15000,
+   "model": "proc:podium_round",
+   "mount": "floor"
+  },
+  {
+   "id": "car_podium",
+   "name": {
+    "hu": "Autó forgó pódiumon",
+    "en": "Car on turntable"
+   },
+   "cat": "display",
+   "zones": [
+    "room"
+   ],
+   "price": 120000,
+   "setup": 60000,
+   "model": "proc:car_podium",
+   "mount": "floor",
+   "desc": {
+    "hu": "Helyőrző autó – a valós járművet ti hozzátok",
+    "en": "Placeholder car – bring your own vehicle"
+   }
+  },
+  {
+   "id": "chocolate_fountain",
+   "name": {
+    "hu": "Csokiszökőkút",
+    "en": "Chocolate fountain"
+   },
+   "cat": "catering",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 45000,
+   "setup": 10000,
+   "model": "proc:chocolate_fountain",
+   "mount": "floor",
+   "desc": {
+    "hu": "Asztallal, gyümölcstállal",
+    "en": "With table and fruit"
+   }
+  },
+  {
+   "id": "snack_table",
+   "name": {
+    "hu": "Nassolós / büfé asztal",
+    "en": "Snack / buffet table"
+   },
+   "cat": "catering",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 18000,
+   "setup": 6000,
+   "model": "proc:snack_table",
+   "mount": "floor"
+  },
+  {
+   "id": "palm",
+   "name": {
+    "hu": "Pálma cserépben",
+    "en": "Potted palm"
+   },
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 4500,
+   "setup": 1000,
+   "model": "glb:models/catalog/palm.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "dracaena",
+   "name": {
+    "hu": "Sárkányfa",
+    "en": "Dracaena"
+   },
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 5000,
+   "setup": 1000,
+   "model": "glb:models/catalog/dracaena.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "pritchardia",
+   "name": {
+    "hu": "Legyezőpálma márványkaspóban",
+    "en": "Fan palm in marble pot"
+   },
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 6500,
+   "setup": 1000,
+   "model": "glb:models/catalog/pritchardia.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "table_plant",
+   "name": {
+    "hu": "Asztali növény",
+    "en": "Table plant"
+   },
+   "cat": "plants",
+   "zones": [
+    "lobby",
+    "room"
+   ],
+   "price": 2000,
+   "setup": 0,
+   "model": "glb:models/catalog/table_plant.glb",
+   "mount": "floor"
+  }
+ ]
+}

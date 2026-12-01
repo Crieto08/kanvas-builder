@@ -1,0 +1,47 @@
+{
+  "_note": "HELYŐRZŐ ÁRAK – írd át a valós árakra. Minden ár nettó, a currency pénznemben. contactEmail: ide megy az ajánlatkérés (mailto).",
+  "currency": "HUF",
+  "locale": "hu-HU",
+  "vatRate": 0.27,
+  "venue": {
+    "label": {
+      "hu": "Helyszínbérlés (teljes Kanvas)",
+      "en": "Venue rental (full Kanvas)"
+    },
+    "dailyRate": 650000,
+    "minDays": 1,
+    "maxDays": 30
+  },
+  "rehearsal": {
+    "label": {
+      "hu": "Főpróba nap (helyszín + technikus)",
+      "en": "Rehearsal day (venue + technician)"
+    },
+    "price": 250000
+  },
+  "surfaces": {
+    "projection": {
+      "label": {
+        "hu": "Vetítési felület tartalom-beállítás",
+        "en": "Projection surface content setup"
+      },
+      "setup": 120000
+    },
+    "screen": {
+      "label": {
+        "hu": "Kijelző tartalom-beállítás",
+        "en": "Screen content setup"
+      },
+      "setup": 25000
+    },
+    "print": {
+      "label": {
+        "hu": "Nyomtatott grafika",
+        "en": "Printed graphic"
+      },
+      "setup": 45000
+    }
+  },
+  "itemPrintFee": 35000,
+  "contactEmail": "info@kanvas.example"
+}

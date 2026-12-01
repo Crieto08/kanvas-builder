@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+_pipeline/*.txt
+_pipeline/tmp_img/
+_pipeline/groups.json
+_pipeline/catalog_meta.json
+src/data/*_raw.json
+*.blend1

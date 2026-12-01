@@ -1,0 +1,133 @@
+# Export catalog (placeable) items from the source scene as individual GLBs.
+# Run: blender.exe -b Kanvas_WEB_bake_src.blend -P catalog_export.py
+import bpy, os, json, time
+from mathutils import Vector
+
+ROOT = r"C:\Users\komro\Desktop\kanvas-builder"
+OUT = os.path.join(ROOT, "public", "models", "catalog")
+os.makedirs(OUT, exist_ok=True)
+LOG = open(os.path.join(ROOT, "_pipeline", "log_catalog.txt"), "w", encoding="utf-8")
+T0 = time.time()
+
+
+def log(*a):
+    LOG.write("[%6.1fs] " % (time.time() - T0) + " ".join(str(x) for x in a) + "\n"); LOG.flush()
+
+
+sc = bpy.context.scene
+vl = bpy.context.view_layer
+# make every collection part of the view layer so all items can be selected
+def unexclude(lc):
+    lc.exclude = False
+    lc.hide_viewport = False
+    for c in lc.children:
+        unexclude(c)
+unexclude(vl.layer_collection)
+for o in sc.objects:
+    o.hide_set(False); o.hide_viewport = False
+
+def shrink_images(objs, maxsize=1024):
+    """Resize textures and re-save them as real PNG files so the glTF exporter can always embed them."""
+    tmp = os.path.join(ROOT, "_pipeline", "tmp_img")
+    os.makedirs(tmp, exist_ok=True)
+    done = set()
+    for o in objs:
+        for s in o.material_slots:
+            if not s.material or not s.material.node_tree:
+                continue
+            for n in s.material.node_tree.nodes:
+                if n.type != "TEX_IMAGE" or not n.image or n.image.name in done:
+                    continue
+                im = n.image
+                done.add(im.name)
+                try:
+                    w, h = im.size
+                    if w == 0 or h == 0:
+                        n.image = None; continue
+                    if max(w, h) > maxsize:
+                        k = maxsize / max(w, h)
+                        im.scale(max(1, int(w * k)), max(1, int(h * k)))
+                    safe = "".join(c if c.isalnum() else "_" for c in im.name)
+                    im.filepath_raw = os.path.join(tmp, safe + ".png")
+                    im.file_format = "PNG"
+                    im.save()
+                except Exception as e:
+                    LOG.write(f"image fail {im.name} {e}\n")
+                    n.image = None
+
+
+ITEMS = {
+    "bf_one": ["B-One_002"],
+    "bf_half": ["B-Half_002"],
+    "bf_wall": ["B-Half_001", "B-Link220_001", "B-Link110_001", "B-Link110_002", "B-Cube_001"],
+    "bf_tv": ["B-One_003", "B-Half_003", "LCD"],
+    "bf_show": ["B-Show_002"],
+    "bf_showcase": ["B-Show_001", "B-Show_002", "B-Show_003", "B-Show_004"],
+    "bf_reception": ["B-Half_005", "B-One_004"],
+    "bf_tvmount": ["B-Half_004", "B-Frame_TV_Mount_001", "B-Frame_Hanger"],
+    "sofa_curved": ["Curved sofa", "Cylinder.006", "Vert.021", "pillow"],
+    "coffee_table": ["Coffe table"],
+    "palm": ["plant_93_02", "plant_93_03.001", "Object001.001"],
+    "dracaena": ["House Plant Dracaena Lemon Lime"],
+    "table_plant": ["Indoor Table  Plant"],
+    "pritchardia": ["Palm Pritchardia Pacifica Small", "Blue_vase.002", "soil.002"],
+    "kiosk": ["Cube.005"],
+    "painting_hillside": ["telaio d", "telaio", "Tela", "SCREW.004"],
+    "painting_freeform": ["Tela.001", "SCREW.001"],
+}
+TARGET = {"palm": 30000, "dracaena": 30000, "pritchardia": 30000, "sofa_curved": 40000}
+
+meta = {}
+for key, names in ITEMS.items():
+    src = [bpy.data.objects.get(n) for n in names]
+    src = [o for o in src if o]
+    if not src:
+        log("missing", key); continue
+    # duplicate with world transform baked, so parents/scales don't matter
+    dups = []
+    for o in src:
+        d = o.copy(); d.data = o.data.copy(); d.parent = None
+        d.matrix_world = o.matrix_world.copy()
+        sc.collection.objects.link(d)
+        for m in list(d.modifiers):
+            pass
+        dups.append(d)
+    for o in vl.objects:
+        o.select_set(False)
+    for d in dups:
+        d.select_set(True)
+    vl.objects.active = dups[0]
+    bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    tri = sum(len(p.vertices) - 2 for d in dups for p in d.data.polygons)
+    tgt = TARGET.get(key, 60000)
+    if tri > tgt:
+        for d in dups:
+            t = sum(len(p.vertices) - 2 for p in d.data.polygons)
+            if t > 2000:
+                m = d.modifiers.new("dec", "DECIMATE"); m.ratio = max(0.03, tgt / tri)
+                vl.objects.active = d
+                bpy.ops.object.modifier_apply(modifier="dec")
+    shrink_images(dups, 1024)
+    pts = [d.matrix_world @ Vector(c) for d in dups for c in d.bound_box]
+    mn = Vector([min(p[i] for p in pts) for i in range(3)])
+    mx = Vector([max(p[i] for p in pts) for i in range(3)])
+    for d in dups:
+        d.select_set(True)
+    path = os.path.join(OUT, key + ".glb")
+    kw = dict(filepath=path, use_selection=True, export_format="GLB", export_apply=True, export_yup=True,
+              export_cameras=False, export_lights=False, export_image_format="WEBP",
+              export_draco_mesh_compression_enable=True)
+    try:
+        bpy.ops.export_scene.gltf(**kw)
+    except TypeError:
+        kw.pop("export_image_format"); bpy.ops.export_scene.gltf(**kw)
+    mats = sorted({s.material.name for d in dups for s in d.material_slots if s.material})
+    meta[key] = {"size": [round(mx.x - mn.x, 3), round(mx.z - mn.z, 3), round(mx.y - mn.y, 3)],
+                 "tris": sum(len(p.vertices) - 2 for d in dups for p in d.data.polygons), "materials": mats,
+                 "kb": os.path.getsize(path) // 1024}
+    log(key, meta[key])
+    for d in dups:
+        bpy.data.objects.remove(d)
+json.dump(meta, open(os.path.join(ROOT, "_pipeline", "catalog_meta.json"), "w"), indent=1)
+log("DONE")

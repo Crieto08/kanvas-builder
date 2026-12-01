@@ -1,0 +1,93 @@
+# Kanvas Event Builder
+
+Böngészős 3D rendezvénytervező a Kanvas helyszínhez. A látogató bejárhatja a helyszínt (kívülről befelé), berendezheti a 3 zónát, saját képet/videót tehet a vetítőfelületekre, kijelzőkre és nyomtatott elemekre, majd időpontot választ (kiállítás + főpróba) és árajánlatot kap.
+
+## Funkciók
+
+- **3D nézet** – Blenderből besütött (Cycles bake) valósághű fények, szabad körbenézés (húzás), mozgás (görgő / W-A-S-D), dupla katt a padlón: odasétál.
+- **Séta** – a Blender `Kanvas_Walk_anim` kameraútvonala alapján kintről befelé vezet, a végén a vetítőterembe.
+- **Térkép nézet** – felülnézeti alaprajz, zónákra ugrás, tárgyak mozgatása felülről is.
+- **3 zóna** – Bejárat, Előtér, Vetítőterem; zónánként ajánlott katalógus (vagy „Összes”).
+- **Berendezés** – 42 elem (bútor, pult, B-Frame elemek, roll-up, kiosk, TV, csokiszökőkút, széksor, bankettasztal, jógamatrac, pódium, autó forgó pódiumon, növények…). Gizmóval mozgatható/forgatható (G / E / R / Del / Ctrl+D). Csak a felhasználó által lerakott elemek mozgathatók, a helyszín alapberendezése fix.
+- **Falra szerelhető elemek** – plakát, képek: kattints egy falra, utána a fal síkjában mozgatható.
+- **Saját grafika** – kép vagy videó (mp4/webm) a 3 vetítőfalra + padlóra, az előtéri TV-re, a kioskra, a falon lévő molinóra, a bejárati B-Frame táblára és minden nyomtatható/kijelzős tárgyra. A fájlok csak a böngészőben maradnak.
+- **Árajánlat** – napi bérleti díj × napok + tárgyak bérlése + telepítés + grafikai felületek + főpróba + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
+- **Naptár** – foglalt napok kiszürkítve; kiállítás kezdőnap (+ időtartam) és főpróba nap választása, ütközés-ellenőrzéssel.
+- **HU / EN** nyelv, mobilon is használható.
+
+## Futtatás
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # statikus build a dist/ mappába
+```
+
+## Feltöltés GitHubra + GitHub Pages
+
+1. Hozz létre egy üres repót (pl. `kanvas-builder`), majd ebben a mappában:
+   ```bash
+   git init
+   git add .
+   git commit -m "Kanvas Event Builder"
+   git branch -M main
+   git remote add origin https://github.com/Crieto08/kanvas-builder.git
+   git push -u origin main
+   ```
+2. Másold a `github-pages-deploy.yml` fájlt ide: `.github/workflows/deploy.yml` (mappákat hozd létre), commitold és pushold.
+3. GitHubon: **Settings → Pages → Source: GitHub Actions**. Ezután minden push buildel és kitelepít: `https://crieto08.github.io/kanvas-builder/`.
+
+## Beépítés a meglévő weboldalba
+
+A build relatív útvonalakat használ (`base: './'`), így a `dist/` tartalma bármelyik almappába másolható (pl. `/builder/`). Legegyszerűbb beágyazás:
+
+```html
+<iframe src="https://crieto08.github.io/kanvas-builder/" style="width:100%;height:100vh;border:0" allow="fullscreen"></iframe>
+```
+
+## Amit érdemes átírni (nincs szükség újrabuildelésre)
+
+| Fájl | Mit tartalmaz |
+|---|---|
+| `public/config/pricing.json` | **Helyőrző árak**: napi helyszíndíj, főpróba, felületek díja, ÁFA, pénznem, ajánlatkérő e-mail címe |
+| `public/config/catalog.json` | Katalógus: név, kategória, ajánlott zóna, napi ár, telepítési díj, modell |
+| `public/config/availability.json` | Foglalt napok, zárva tartó napok, minimális előfutási idő |
+
+Élesben a foglaltságot és az ajánlatkérést érdemes backendre kötni (pl. Google Calendar / Airtable / saját API) – most mindkettő statikus JSON + mailto.
+
+## 3D pipeline (Blender → web)
+
+A `_pipeline/` mappában lévő scriptek a `Kanvas_latvany/Kanvas_WEB_bake_src.blend` másolatból dolgoznak (az eredeti fájl érintetlen):
+
+```bash
+# környezet: előkészítés + fénysütés + export (4096 px, 384 minta)
+blender -b Kanvas_WEB_bake_src.blend -P _pipeline/env_bake.py -- 384 4096 prep,bake,export
+# katalógus elemek exportja
+blender -b Kanvas_WEB_bake_src.blend -P _pipeline/catalog_export.py
+# hibás textúra-hivatkozások javítása a GLB-kben
+python _pipeline/fix_glb.py public/models/*.glb public/models/catalog/*.glb
+```
+
+- A helyszín 5 zónára bontva (`room`, `lobby`, `exterior`, `ground`, `upper`), zónánként egy besütött lightmap (`public/textures/lm_*.jpg`) – a weben unlit anyaggal jelenik meg, ezért úgy néz ki, mint a Cycles render.
+- A sütéshez a script mennyezeti fénypaneleket ad a vetítőterembe és az előtérbe (az eredeti Corona fények nem jöttek át), és kikapcsolja a world volume ködöt. Erősség: `-- 384 4096 bake 450 450` (utolsó kettő: terem és előtér lámpa W).
+- Növények, üveg, a bejárati B-Frame és a molinó külön GLB-ben, valós idejű anyagokkal.
+- Új katalógus-elem Blenderből: add hozzá a `catalog_export.py` `ITEMS` listájához, majd a `catalog.json`-hoz `"model": "glb:models/catalog/<név>.glb"`.
+- A helyőrző tárgyak (pult, roll-up, székek, autó stb.) kódból készülnek: `src/scene/items.js` – bármikor lecserélhetők valódi GLB modellre.
+
+## Projektstruktúra
+
+```
+src/
+  main.js              indítás, mentés
+  scene/viewer.js      renderer, betöltés, lightmapek, ég, árnyékfogók
+  scene/navigation.js  first-person + térkép navigáció, séta
+  scene/editor.js      elhelyezés, kijelölés, gizmó, grafikák tárgyakon
+  scene/surfaces.js    vetítőfalak, padló, TV, kiosk, molinó, B-Frame
+  scene/items.js       procedurális helyőrző tárgyak
+  ui/…                 panelek, naptár, árajánlat
+  data/zones.js        zónák, nézőpontok, bejárható terület
+public/
+  config/              árak, katalógus, foglaltság (szerkeszthető JSON)
+  data/                felületek és kameraútvonal (Blenderből)
+  models/, textures/   exportált 3D tartalom
+```
