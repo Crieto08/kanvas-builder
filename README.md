@@ -11,9 +11,9 @@ Böngészős 3D rendezvénytervező a Kanvas helyszínhez. A látogató bejárha
 - **Berendezés** – 42 elem (bútor, pult, B-Frame elemek, roll-up, kiosk, TV, csokiszökőkút, széksor, bankettasztal, jógamatrac, pódium, autó forgó pódiumon, növények…). Gizmóval mozgatható/forgatható (G / E / R / Del / Ctrl+D). Csak a felhasználó által lerakott elemek mozgathatók, a helyszín alapberendezése fix.
 - **Falra szerelhető elemek** – plakát, képek: kattints egy falra, utána a fal síkjában mozgatható.
 - **Saját grafika** – kép vagy videó (mp4/webm) a 3 vetítőfalra + padlóra, az előtéri TV-re, a kioskra, a falon lévő molinóra, a bejárati B-Frame táblára és minden nyomtatható/kijelzős tárgyra. A fájlok csak a böngészőben maradnak.
-- **Árajánlat** – napi bérleti díj × napok + tárgyak bérlése + telepítés + grafikai felületek + főpróba + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
-- **Naptár** – foglalt napok kiszürkítve; kiállítás kezdőnap (+ időtartam) és főpróba nap választása, ütközés-ellenőrzéssel.
-- **HU / EN** nyelv, mobilon is használható.
+- **Árajánlat** – óradíj × órák (helyszín) + főpróba óradíj × órák + tárgyak bérlése (alkalmanként, vagy `itemPricing: "perHour"` esetén óránként) + telepítés + grafikai felületek + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
+- **Órás foglalás** – nap + kezdési időpont + hány óra, külön a kiállításra és a főpróbára. A foglalt órák áthúzva, a részben foglalt napok jelölve; a főpróbának a kiállítás kezdete előtt véget kell érnie.
+- Angol felület (minden szöveg: `src/i18n.js`), mobilon is használható.
 
 ## Futtatás
 
@@ -49,9 +49,9 @@ A build relatív útvonalakat használ (`base: './'`), így a `dist/` tartalma b
 
 | Fájl | Mit tartalmaz |
 |---|---|
-| `public/config/pricing.json` | **Helyőrző árak**: napi helyszíndíj, főpróba, felületek díja, ÁFA, pénznem, ajánlatkérő e-mail címe |
-| `public/config/catalog.json` | Katalógus: név, kategória, ajánlott zóna, napi ár, telepítési díj, modell |
-| `public/config/availability.json` | Foglalt napok, zárva tartó napok, minimális előfutási idő |
+| `public/config/pricing.json` | **Helyőrző árak**: helyszín és főpróba óradíja, min/max órák, felületek díja, ÁFA, pénznem (`currency`, most AED), ajánlatkérő e-mail címe |
+| `public/config/catalog.json` | Katalógus: név, kategória, ajánlott zóna, bérleti ár, telepítési díj, modell |
+| `public/config/availability.json` | Nyitvatartás (`openFrom`/`openTo`), foglalt idősávok naponként (`"2026-12-04": [["09:00","18:00"]]`), zárva tartó napok, előfutási idő |
 
 Élesben a foglaltságot és az ajánlatkérést érdemes backendre kötni (pl. Google Calendar / Airtable / saját API) – most mindkettő statikus JSON + mailto.
 

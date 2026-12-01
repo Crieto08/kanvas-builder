@@ -41,8 +41,8 @@ export class Surfaces extends EventTarget {
       meshes.forEach((m) => { m.userData.origMat = m.material; });
       this.list[key] = { key, meshes, kind: 'print', zone, label, aspect: null, content: null, fit: 'stretch', special: true };
     };
-    addSpecial('banner_lobby', sp.banner, null, { hu: 'Előtéri molinó (falon)', en: 'Lobby banner (wall)' }, 'lobby');
-    addSpecial('bframe_entrance', sp.bframe_entrance, 'Material #86', { hu: 'Bejárati B-Frame tábla', en: 'Entrance B-Frame sign' }, 'entrance');
+    addSpecial('banner_lobby', sp.banner, null, 'Lobby banner (wall)', 'lobby');
+    addSpecial('bframe_entrance', sp.bframe_entrance, 'Material #86', 'Entrance B-Frame sign', 'entrance');
   }
 
   keys() { return Object.keys(this.list); }

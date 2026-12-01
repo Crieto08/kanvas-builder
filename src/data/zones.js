@@ -3,22 +3,22 @@ export const b2t = ([x, y, z]) => [x, z, -y];
 
 export const ZONES = {
   entrance: {
-    label: { hu: 'Bejárat', en: 'Entrance' },
-    hint: { hu: 'Vendégváró pult, hirdetőtáblák, növények, dekoráció', en: 'Welcome desk, signage, plants, decor' },
+    label: 'Entrance',
+    hint: 'Welcome desk, signage, plants, decor',
     floor: { x0: -6.2, x1: 6.4, z0: -13.2, z1: -6.86 },
     view: { eye: [1.6, 1.65, -15.8], target: [-0.3, 1.35, -6.7] },
     env: 'sky',
   },
   lobby: {
-    label: { hu: 'Előtér', en: 'Lobby' },
-    hint: { hu: 'Kanapé, kiosk, TV-tartalom, kiállító- és catering asztalok', en: 'Sofa, kiosk, TV content, display & catering tables' },
+    label: 'Lobby',
+    hint: 'Sofa, kiosk, TV content, display & catering tables',
     floor: { x0: -5.45, x1: 1.38, z0: -6.62, z1: -1.42 },
     view: { eye: [1.0, 1.6, -6.25], target: [-4.6, 1.35, -3.4] },
     env: 'room',
   },
   room: {
-    label: { hu: 'Vetítőterem', en: 'Projection room' },
-    hint: { hu: '3 fal + padló vetítés, székek, asztalok, jógamatracok, termékbemutatók', en: '3 walls + floor projection, seating, tables, yoga mats, product displays' },
+    label: 'Projection room',
+    hint: '3 walls + floor projection, seating, tables, yoga mats, product displays',
     floor: { x0: -5.58, x1: 5.18, z0: -0.52, z1: 9.52 },
     view: { eye: [0, 1.6, -0.35], target: [0, 1.35, 8] },
     env: 'room',

@@ -4,14 +4,13 @@ import { Editor } from './scene/editor.js';
 import { Surfaces } from './scene/surfaces.js';
 import { UI } from './ui/ui.js';
 import { ZONES } from './data/zones.js';
-import { t, getLang } from './i18n.js';
+import { t } from './i18n.js';
 
-const KEY = 'kanvas-builder-v1';
+const KEY = 'kanvas-builder-v2';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const getJSON = (p) => fetch(asset(p), { cache: 'no-cache' }).then((r) => r.json());
 
 async function boot() {
-  document.documentElement.lang = getLang();
   const loaderText = document.getElementById('loader-text');
   const bar = document.querySelector('#loader .bar i');
   loaderText.textContent = t('loading');
@@ -28,7 +27,12 @@ async function boot() {
   const surfaces = new Surfaces(viewer);
   const editor = new Editor(viewer, catalog);
   const saved = load();
-  const state = { days: saved.days || 1, eventStart: saved.eventStart || null, rehearsal: saved.rehearsal || null, contact: saved.contact || {} };
+  const slot = (b, hours) => ({ date: b?.date || null, start: b?.start ?? null, hours: b?.hours || hours });
+  const state = {
+    event: slot(saved.event, Math.max(pricing.venue.minHours || 1, 4)),
+    rehearsal: slot(saved.rehearsal, Math.max(pricing.rehearsal.minHours || 1, 2)),
+    contact: saved.contact || {},
+  };
   let saveTimer;
   const save = () => {
     clearTimeout(saveTimer);

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { t, L, getLang, setLang } from '../i18n.js';
+import { t, L } from '../i18n.js';
 import { icon } from './icons.js';
-import { computeQuote, money } from './quote.js';
-import { Calendar, fmtDate, addDays } from './calendar.js';
+import { computeQuote, money, surfaceKind } from './quote.js';
+import { Calendar, Availability, fmtBooking } from './calendar.js';
 import { ZONES, ZONE_ORDER } from '../data/zones.js';
 import { contentFromFile, thumbOf } from '../scene/content.js';
 import { ThumbRenderer } from './thumbs.js';
@@ -20,6 +20,7 @@ export class UI {
     this.cat = 'all';
     this.query = '';
     this.thumbs = new ThumbRenderer(editor);
+    this.av = new Availability(availability);
     this.shell();
     this.bind();
     this.renderAll();
@@ -39,7 +40,6 @@ export class UI {
             <button data-view="map">${icon('map', 16)}<span>${t('viewMap')}</span></button>
           </div>
           <button class="icon-btn" id="btn-shot" title="${t('shot')}">${icon('camera')}</button>
-          <button class="icon-btn lang" id="btn-lang">${getLang() === 'hu' ? 'EN' : 'HU'}</button>
         </div>
       </header>
       <aside class="panel glass ${window.innerWidth <= 900 ? 'collapsed' : ''}" id="panel">
@@ -68,12 +68,6 @@ export class UI {
     });
     $('#btn-tour').addEventListener('click', () => this.toggleTour());
     $('#btn-shot').addEventListener('click', () => this.snapshot());
-    $('#btn-lang').addEventListener('click', () => {
-      setLang(getLang() === 'hu' ? 'en' : 'hu');
-      document.documentElement.lang = getLang();
-      this.shell(); this.bind(); this.renderAll();
-      this.thumbs.cache.forEach((url, id) => { const img = $(`[data-thumb="${id}"]`); if (img) img.src = url; });
-    });
     $('#tabs').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
       if (!b) return;
@@ -176,11 +170,13 @@ export class UI {
     const url = this.viewer.screenshot();
     this.editor.tc.getHelper().visible = true;
     const a = document.createElement('a');
-    a.href = url; a.download = `kanvas-terv-${Date.now()}.jpg`;
+    a.href = url; a.download = `kanvas-plan-${Date.now()}.jpg`;
     a.click();
   }
 
   // ---------------------------------------------------------------- left panel
+  unit() { return this.pricing.itemPricing === 'perHour' ? t('perHour') : t('perEvent'); }
+
   renderCount() {
     const n = this.editor.items.length;
     const b = $('#count-badge');
@@ -222,7 +218,7 @@ export class UI {
           <button class="card" data-add="${d.id}">
             <span class="thumb"><img data-thumb="${d.id}" alt="" ${this.thumbs.cache.has(d.id) ? `src="${this.thumbs.cache.get(d.id)}"` : ''}/></span>
             <span class="card-name">${esc(L(d.name))}</span>
-            <span class="card-price">${money(d.price, this.pricing)} <small>${t('perDay')}</small></span>
+            <span class="card-price">${money(d.price, this.pricing)} <small>${this.unit()}</small></span>
             ${d.print || d.screen ? `<span class="tag">${icon('image', 12)}</span>` : ''}
             ${d.mount === 'wall' ? '<span class="tag wall">⟂</span>' : ''}
           </button>`).join('') || `<p class="empty">—</p>`}
@@ -249,7 +245,7 @@ export class UI {
           <div class="surf-thumb">${s.content ? `<img src="${thumbOf(s.content)}" alt=""/>` : icon('image', 20)}${s.content?.kind === 'video' ? '<b>▶</b>' : ''}</div>
           <div class="surf-main">
             <strong>${esc(L(s.label))}</strong>
-            <small>${s.content ? esc(s.content.name) : t('noContent')} · ${money(this.pricing.surfaces[s.kind === 'projection' ? 'projection' : s.kind === 'screen' ? 'screen' : 'print'].setup, this.pricing)}</small>
+            <small>${s.content ? esc(s.content.name) : t('noContent')} · ${money(this.pricing.surfaces[surfaceKind(s)].setup, this.pricing)}</small>
             <div class="surf-actions">
               <button class="mini" data-up="${s.key}">${icon('upload', 14)}${s.content ? t('replace') : t('upload')}</button>
               ${s.content && !s.special ? `<select class="mini" data-fit="${s.key}"><option value="cover" ${s.fit === 'cover' ? 'selected' : ''}>${t('fitCover')}</option><option value="stretch" ${s.fit === 'stretch' ? 'selected' : ''}>${t('fitStretch')}</option></select>` : ''}
@@ -331,7 +327,7 @@ export class UI {
         <button class="icon-btn" data-act="close">${icon('x')}</button>
       </div>
       ${d.desc ? `<p class="insp-desc">${esc(L(d.desc))}</p>` : ''}
-      <div class="insp-price"><b>${money(d.price, this.pricing)}</b> ${t('perDay')} · ${money(d.setup || 0, this.pricing)} ${t('setup')}</div>
+      <div class="insp-price"><b>${money(d.price, this.pricing)}</b> ${this.unit()} · ${money(d.setup || 0, this.pricing)} ${t('setup')}</div>
       <div class="insp-tools">
         <button data-act="translate" class="${this.editor.mode !== 'rotate' || wall ? 'on' : ''}">${icon('move', 16)}${t('move')}</button>
         ${wall ? '' : `<button data-act="rotate" class="${this.editor.mode === 'rotate' ? 'on' : ''}">${icon('rotate', 16)}${t('rotate')}</button>
@@ -389,32 +385,40 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- quote dock + modal
+  limits() {
+    const V = this.pricing.venue, R = this.pricing.rehearsal;
+    return { event: { min: V.minHours || 1, max: V.maxHours || 16 }, rehearsal: { min: R.minHours || 1, max: R.maxHours || 8 } };
+  }
+
   quote() {
-    return computeQuote({ pricing: this.pricing, items: this.editor.items, surfaces: Object.values(this.surfaces.list), days: this.state.days });
+    return computeQuote({ pricing: this.pricing, items: this.editor.items, surfaces: Object.values(this.surfaces.list), booking: this.state });
+  }
+
+  changeHours(delta) {
+    const L = this.limits().event, e = this.state.event;
+    e.hours = Math.min(L.max, Math.max(L.min, e.hours + delta));
+    this.renderDock(); this.save();
+    if (this.cal) { this.cal.render(); this.renderQuoteSide(); }
   }
 
   renderDock() {
     const q = this.quote(), P = this.pricing, s = this.state;
     $('#dock').innerHTML = `
       <div class="dock-days">
-        <label>${t('days')}</label>
+        <label>${t('duration')}</label>
         <div class="stepper">
-          <button data-d="-1" aria-label="-">${icon('minus', 16)}</button>
-          <span><b>${s.days}</b> ${t('dayUnit')}</span>
-          <button data-d="1" aria-label="+">${icon('plus', 16)}</button>
+          <button data-d="-1" aria-label="Fewer hours">${icon('minus', 16)}</button>
+          <span><b>${s.event.hours}</b> ${t('hourUnit')}</span>
+          <button data-d="1" aria-label="More hours">${icon('plus', 16)}</button>
         </div>
       </div>
       <div class="dock-total">
         <label>${t('total')} <small>(${t('net')})</small></label>
         <strong>${money(q.net, P)}</strong>
-        <small>${s.eventStart ? `${fmtDate(s.eventStart)}${s.days > 1 ? ' – ' + fmtDate(addDays(s.eventStart, s.days - 1)) : ''}` : t('placeholderNote')}</small>
+        <small>${s.event.start != null ? fmtBooking(s.event) : t('placeholderNote')}</small>
       </div>
       <button class="cta" id="btn-quote">${icon('calendar', 18)}${t('toQuote')}</button>`;
-    $('#dock').querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
-      s.days = Math.min(P.venue.maxDays || 30, Math.max(P.venue.minDays || 1, s.days + Number(b.dataset.d)));
-      this.renderDock(); this.save();
-      if (this.cal) { this.cal.render(); this.renderQuoteSide(); }
-    }));
+    $('#dock').querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => this.changeHours(Number(b.dataset.d))));
     $('#btn-quote').addEventListener('click', () => this.openQuote());
   }
 
@@ -423,29 +427,19 @@ export class UI {
     m.hidden = false;
     m.innerHTML = `
       <div class="modal-card">
-        <header><h2>${t('quoteTitle')}</h2><button class="icon-btn" data-close>${icon('x')}</button></header>
+        <header><h2>${t('quoteTitle')}</h2><button class="icon-btn" data-close aria-label="${t('close')}">${icon('x')}</button></header>
         <div class="modal-grid">
           <div class="modal-left">
             <p class="muted">${t('calHint')}</p>
             <div id="cal"></div>
-            <div class="dock-days inline">
-              <label>${t('days')}</label>
-              <div class="stepper"><button data-d="-1">${icon('minus', 16)}</button><span><b id="mdays">${this.state.days}</b> ${t('dayUnit')}</span><button data-d="1">${icon('plus', 16)}</button></div>
-            </div>
             <div id="date-summary"></div>
           </div>
           <div class="modal-right" id="quote-side"></div>
         </div>
       </div>`;
     m.querySelector('[data-close]').addEventListener('click', () => this.closeQuote());
-    m.addEventListener('click', (e) => { if (e.target === m) this.closeQuote(); });
-    m.querySelectorAll('.modal-left [data-d]').forEach((b) => b.addEventListener('click', () => {
-      const P = this.pricing;
-      this.state.days = Math.min(P.venue.maxDays || 30, Math.max(P.venue.minDays || 1, this.state.days + Number(b.dataset.d)));
-      $('#mdays').textContent = this.state.days;
-      this.cal.render(); this.renderQuoteSide(); this.renderDock(); this.save();
-    }));
-    this.cal = new Calendar($('#cal'), this.availability, this.state, () => { this.renderQuoteSide(); this.renderDock(); this.save(); });
+    m.onclick = (e) => { if (e.target === m) this.closeQuote(); };
+    this.cal = new Calendar($('#cal'), this.av, this.state, this.limits(), () => { this.renderQuoteSide(); this.renderDock(); this.save(); });
     this.renderQuoteSide();
   }
 
@@ -456,8 +450,8 @@ export class UI {
     const errs = this.cal ? this.cal.validate() : [];
     $('#date-summary').innerHTML = `
       <div class="dates">
-        <div><i class="dot ev"></i><label>${t('eventDates')}</label><b>${s.eventStart ? fmtDate(s.eventStart) + (s.days > 1 ? ' – ' + fmtDate(addDays(s.eventStart, s.days - 1)) : '') : t('notSelected')}</b></div>
-        <div><i class="dot reh"></i><label>${t('rehearsalDate')}</label><b>${fmtDate(s.rehearsal)}</b></div>
+        <div><i class="dot ev"></i><label>${t('eventDates')}</label><b>${fmtBooking(s.event)}</b></div>
+        <div><i class="dot reh"></i><label>${t('rehearsalDate')}</label><b>${fmtBooking(s.rehearsal)}</b></div>
       </div>
       ${errs.map((e) => `<p class="err">${e}</p>`).join('')}`;
     const c = s.contact ||= {};
@@ -494,12 +488,12 @@ export class UI {
   planText(q) {
     const P = this.pricing, s = this.state, c = s.contact || {};
     const lines = q.lines.map((l) => `- ${l.label}${l.note ? ` (${l.note})` : ''}: ${money(l.amount, P)}`).join('\n');
-    return `${t('quoteTitle')} – Kanvas\n\n${t('eventDates')}: ${s.eventStart ? fmtDate(s.eventStart) : '-'} (${s.days} ${t('dayUnit')})\n${t('rehearsalDate')}: ${fmtDate(s.rehearsal)}\n\n${lines}\n\n${t('subtotal')}: ${money(q.net, P)}\n${t('vat')}: ${money(q.vat, P)}\n${t('grandTotal')}: ${money(q.gross, P)}\n\n${t('name')}: ${c.name || ''}\n${t('company')}: ${c.company || ''}\n${t('email')}: ${c.email || ''}\n${t('phone')}: ${c.phone || ''}\n${t('note')}: ${c.note || ''}`;
+    return `${t('quoteTitle')} – Kanvas\n\n${t('eventDates')}: ${fmtBooking(s.event)}\n${t('rehearsalDate')}: ${fmtBooking(s.rehearsal)}\n\n${lines}\n\n${t('subtotal')}: ${money(q.net, P)}\n${t('vat')}: ${money(q.vat, P)}\n${t('grandTotal')}: ${money(q.gross, P)}\n\n${t('name')}: ${c.name || ''}\n${t('company')}: ${c.company || ''}\n${t('email')}: ${c.email || ''}\n${t('phone')}: ${c.phone || ''}\n${t('note')}: ${c.note || ''}`;
   }
 
   sendRequest(q) {
     const s = this.state;
-    if (!s.eventStart || !s.rehearsal) { this.toast(t('needDates')); return; }
+    if (s.event.start == null || s.rehearsal.start == null) { this.toast(t('needDates')); return; }
     const to = this.pricing.contactEmail || '';
     const body = this.planText(q) + `\n\n---\n${JSON.stringify(this.planJson())}`;
     window.location.href = `mailto:${to}?subject=${encodeURIComponent('Kanvas – ' + t('quoteTitle'))}&body=${encodeURIComponent(body).slice(0, 1800)}`;
@@ -512,12 +506,12 @@ export class UI {
     this.editor.tc.getHelper().visible = true;
     $('#print-root').innerHTML = `
       <div class="pq">
-        <div class="pq-head"><div class="brand-xl">kanvas<span>${t('tagline')}</span></div><div>${new Date().toLocaleDateString(getLang() === 'hu' ? 'hu-HU' : 'en-GB')}</div></div>
+        <div class="pq-head"><div class="brand-xl">kanvas<span>${t('tagline')}</span></div><div>${new Date().toLocaleDateString('en-GB')}</div></div>
         <h1>${t('quoteTitle')}</h1>
         <img src="${img}" alt=""/>
         <table class="pq-meta">
-          <tr><th>${t('eventDates')}</th><td>${s.eventStart ? fmtDate(s.eventStart) + (s.days > 1 ? ' – ' + fmtDate(addDays(s.eventStart, s.days - 1)) : '') : '-'} (${s.days} ${t('dayUnit')})</td></tr>
-          <tr><th>${t('rehearsalDate')}</th><td>${fmtDate(s.rehearsal)}</td></tr>
+          <tr><th>${t('eventDates')}</th><td>${fmtBooking(s.event)}</td></tr>
+          <tr><th>${t('rehearsalDate')}</th><td>${fmtBooking(s.rehearsal)}</td></tr>
           <tr><th>${t('contact')}</th><td>${esc([c.name, c.company, c.email, c.phone].filter(Boolean).join(' · '))}</td></tr>
         </table>
         <table class="pq-lines">
@@ -533,14 +527,14 @@ export class UI {
 
   planJson() {
     const s = this.state;
-    return { v: 1, days: s.days, eventStart: s.eventStart, rehearsal: s.rehearsal, items: this.editor.serialize() };
+    return { v: 2, event: s.event, rehearsal: s.rehearsal, items: this.editor.serialize() };
   }
 
   exportPlan() {
     const blob = new Blob([JSON.stringify(this.planJson(), null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'kanvas-terv.json';
+    a.download = 'kanvas-plan.json';
     a.click();
   }
 
@@ -551,11 +545,12 @@ export class UI {
       try {
         const j = JSON.parse(await inp.files[0].text());
         this.editor.clear();
-        Object.assign(this.state, { days: j.days || 1, eventStart: j.eventStart || null, rehearsal: j.rehearsal || null });
+        if (j.event) Object.assign(this.state.event, j.event);
+        if (j.rehearsal) Object.assign(this.state.rehearsal, j.rehearsal);
         await this.editor.restore(j.items || []);
         this.renderAll();
         if (this.cal) { this.cal.render(); this.renderQuoteSide(); }
-      } catch (e) { this.toast('⚠ JSON'); }
+      } catch (e) { this.toast('⚠ Could not read plan file'); }
     };
     inp.click();
   }

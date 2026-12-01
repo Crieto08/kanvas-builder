@@ -19,10 +19,7 @@
   "height": 3.78,
   "kind": "projection",
   "zone": "room",
-  "label": {
-   "hu": "Bal fal (vetítés)",
-   "en": "Left wall (projection)"
-  }
+  "label": "Left wall (projection)"
  },
  "wall_back": {
   "center": [
@@ -44,10 +41,7 @@
   "height": 3.78,
   "kind": "projection",
   "zone": "room",
-  "label": {
-   "hu": "Szemközti fal (vetítés)",
-   "en": "Front wall (projection)"
-  }
+  "label": "Front wall (projection)"
  },
  "wall_right": {
   "center": [
@@ -69,10 +63,7 @@
   "height": 3.78,
   "kind": "projection",
   "zone": "room",
-  "label": {
-   "hu": "Jobb fal (vetítés)",
-   "en": "Right wall (projection)"
-  }
+  "label": "Right wall (projection)"
  },
  "floor": {
   "center": [
@@ -94,10 +85,7 @@
   "height": 10.1632,
   "kind": "projection",
   "zone": "room",
-  "label": {
-   "hu": "Padló (vetítés)",
-   "en": "Floor (projection)"
-  }
+  "label": "Floor (projection)"
  },
  "tv_lobby": {
   "center": [
@@ -119,10 +107,7 @@
   "height": 1.2394,
   "kind": "screen",
   "zone": "lobby",
-  "label": {
-   "hu": "Előtéri TV",
-   "en": "Lobby TV"
-  }
+  "label": "Lobby TV"
  },
  "kiosk_lobby": {
   "center": [
@@ -144,9 +129,6 @@
   "height": 0.572,
   "kind": "screen",
   "zone": "lobby",
-  "label": {
-   "hu": "Kiosk kijelző",
-   "en": "Kiosk screen"
-  }
+  "label": "Kiosk screen"
  }
 }

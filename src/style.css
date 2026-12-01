@@ -264,3 +264,25 @@ select.mini { appearance: auto; }
   .dock label { font-size: 9.5px; }
   .placing-hint { top: 136px; white-space: normal; width: calc(100% - 40px); text-align: center; }
 }
+
+/* ---------- hourly booking */
+.cal-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.cal-cell i { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.cal-cell.partial i { background: #e0a100; }
+.cal-cell.full { background: repeating-linear-gradient(135deg, #ecebe7 0 5px, #e2e0db 5px 10px); color: var(--ink-3); text-decoration: line-through; }
+.cal-cell.sel { box-shadow: 0 0 0 2px var(--ink) inset; }
+.cal-cell.has-ev { background: var(--ev); color: #fff; }
+.cal-cell.has-reh { background: var(--reh); color: #fff; }
+.cal-cell.has-ev.has-reh { background: linear-gradient(135deg, var(--reh) 50%, var(--ev) 50%); }
+.dot.partial { background: #e0a100; }
+.slots-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 4px; }
+.slots-head .stepper span { min-width: 48px; }
+.slots-head .stepper button { font-size: 18px; }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+.slot-btn { padding: 8px 0; border-radius: 8px; background: #fff; font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.slot-btn:not(:disabled):hover { box-shadow: 0 0 0 2px var(--ink) inset; }
+.slot-btn.booked { background: repeating-linear-gradient(135deg, #ecebe7 0 5px, #e2e0db 5px 10px); color: var(--ink-3); text-decoration: line-through; opacity: 1; }
+.slot-btn.nofit { color: #c4c3bf; opacity: 1; }
+.slot-btn.ev { background: var(--ev); color: #fff; opacity: 1; }
+.slot-btn.reh { background: var(--reh); color: #fff; opacity: 1; }
+.dates label { width: 80px; }

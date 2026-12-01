@@ -1,13 +1,15 @@
 import { L, t } from '../i18n.js';
 
-/** Build the price breakdown from the current plan. */
-export function computeQuote({ pricing, items, surfaces, days }) {
+/** Price breakdown for the current plan. Venue and rehearsal are charged per hour. */
+export function computeQuote({ pricing, items, surfaces, booking }) {
   const lines = [];
-  const d = Math.max(pricing.venue.minDays || 1, days);
-  lines.push({ key: 'venue', label: L(pricing.venue.label), qty: d, unit: pricing.venue.dailyRate, amount: d * pricing.venue.dailyRate, note: `${d} ${t('dayUnit')}` });
-  lines.push({ key: 'rehearsal', label: L(pricing.rehearsal.label), qty: 1, unit: pricing.rehearsal.price, amount: pricing.rehearsal.price });
+  const V = pricing.venue, R = pricing.rehearsal;
+  const h = Math.max(V.minHours || 1, booking.event.hours);
+  const rh = Math.max(R.minHours || 1, booking.rehearsal.hours);
+  const perHourItems = pricing.itemPricing === 'perHour';
+  lines.push({ key: 'venue', label: L(V.label), amount: h * V.hourlyRate, note: `${h} h × ${money(V.hourlyRate, pricing)}` });
+  lines.push({ key: 'rehearsal', label: L(R.label), amount: rh * R.hourlyRate, note: `${rh} h × ${money(R.hourlyRate, pricing)}` });
 
-  // items grouped by catalog id
   const groups = new Map();
   for (const it of items) {
     const g = groups.get(it.def.id) || { def: it.def, qty: 0, prints: 0 };
@@ -16,30 +18,29 @@ export function computeQuote({ pricing, items, surfaces, days }) {
     groups.set(it.def.id, g);
   }
   for (const g of groups.values()) {
-    const rent = g.def.price * d * g.qty;
+    const rent = g.def.price * g.qty * (perHourItems ? h : 1);
     const setup = (g.def.setup || 0) * g.qty;
-    lines.push({ key: 'item:' + g.def.id, label: L(g.def.name), qty: g.qty, unit: g.def.price, amount: rent + setup, note: `${g.qty} ${t('qty')} × ${d} ${t('dayUnit')} ${t('rent')}${setup ? ` + ${t('setup')}` : ''}` });
-    if (g.prints) {
-      const fee = (pricing.itemPrintFee || 0) * g.prints;
-      if (fee) lines.push({ key: 'print:' + g.def.id, label: `${L(g.def.name)} – ${t('printFee')}`, qty: g.prints, unit: pricing.itemPrintFee, amount: fee });
-    }
+    lines.push({ key: 'item:' + g.def.id, label: L(g.def.name), amount: rent + setup,
+      note: `${g.qty} ${t('qty')} × ${money(g.def.price, pricing)}${perHourItems ? ` × ${h} h` : ''} ${t('rental')}${setup ? ` + ${t('setup')}` : ''}` });
+    const fee = (pricing.itemPrintFee || 0) * g.prints;
+    if (fee) lines.push({ key: 'print:' + g.def.id, label: `${L(g.def.name)} – ${t('printFee')}`, amount: fee, note: `${g.prints} ${t('qty')}` });
   }
-  // venue surfaces with content
   for (const s of surfaces) {
     if (!s.content) continue;
-    const kind = s.kind === 'projection' ? 'projection' : s.kind === 'screen' ? 'screen' : 'print';
-    const p = pricing.surfaces[kind];
-    lines.push({ key: 'surf:' + s.key, label: `${L(s.label)} – ${L(p.label)}`, qty: 1, unit: p.setup, amount: p.setup });
+    const p = pricing.surfaces[surfaceKind(s)];
+    lines.push({ key: 'surf:' + s.key, label: `${L(s.label)} – ${L(p.label)}`, amount: p.setup });
   }
   const net = lines.reduce((a, l) => a + l.amount, 0);
   const vat = Math.round(net * (pricing.vatRate || 0));
-  return { lines, net, vat, gross: net + vat, days: d };
+  return { lines, net, vat, gross: net + vat, hours: h };
 }
+
+export const surfaceKind = (s) => (s.kind === 'projection' ? 'projection' : s.kind === 'screen' ? 'screen' : 'print');
 
 export function money(v, pricing) {
   try {
-    return new Intl.NumberFormat(pricing.locale || 'hu-HU', { style: 'currency', currency: pricing.currency || 'HUF', maximumFractionDigits: 0 }).format(v);
+    return new Intl.NumberFormat(pricing.locale || 'en-GB', { style: 'currency', currency: pricing.currency || 'EUR', maximumFractionDigits: 0 }).format(v);
   } catch {
-    return `${Math.round(v).toLocaleString()} ${pricing.currency || ''}`;
+    return `${Math.round(v).toLocaleString('en-GB')} ${pricing.currency || ''}`;
   }
 }
