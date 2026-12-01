@@ -5,7 +5,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ZONES, ZONE_ORDER, zoneAt } from '../data/zones.js';
 import { FirstPersonNav, MapNav } from './navigation.js';
-import { buildSurroundings } from './surroundings.js';
+import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { MOBILE } from '../device.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -13,6 +14,8 @@ THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const BASE = import.meta.env.BASE_URL;
+/** Rotation of the HDRI around the vertical axis (radians) – turn to choose what sits behind the venue. */
+const SKY_YAW = 0;
 export const asset = (p) => BASE + p;
 
 export class Viewer extends EventTarget {
@@ -33,7 +36,6 @@ export class Viewer extends EventTarget {
     this.scene = new THREE.Scene();
     this.fogColor = new THREE.Color(0xd5dbe0);
     this.scene.background = this.fogColor.clone();
-    this.scene.fog = new THREE.Fog(this.fogColor, 24, 62);
     this.roomLight = 1;
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.05, 500);
     this.mapCamera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
@@ -87,13 +89,6 @@ export class Viewer extends EventTarget {
     // invisible floors that only catch the shadows of placed items
     this.shadowCatchers = [];
     const mat = new THREE.ShadowMaterial({ opacity: 0.26, depthWrite: false });
-    // endless ground beyond the baked street, fading into the fog
-    const far = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshBasicMaterial({ color: 0x7d8084, toneMapped: false }));
-    far.rotation.x = -Math.PI / 2;
-    far.position.set(0, -0.03, -8);
-    far.renderOrder = -5;
-    s.add(far);
-    this.farGround = far;
     for (const k of ZONE_ORDER) {
       const f = ZONES[k].floor;
       const pad = k === 'entrance' ? 3 : 0;
@@ -106,6 +101,62 @@ export class Viewer extends EventTarget {
       this.scene.add(m);
       this.shadowCatchers.push(m);
     }
+  }
+
+  /** Low concrete curb along the open edges of the baked plaza, so it sits cleanly in the HDRI ground. */
+  addPlazaEdge(ground) {
+    ground.updateMatrixWorld(true);
+    const count = new Map(), seg = new Map();
+    const v = new THREE.Vector3(), w = new THREE.Vector3();
+    ground.traverse((o) => {
+      if (!o.isMesh) return;
+      const g = o.geometry, pos = g.attributes.position, idx = g.index;
+      const n = idx ? idx.count : pos.count;
+      const key = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return `${v.x.toFixed(2)},${v.z.toFixed(2)}`; };
+      for (let t = 0; t < n; t += 3) {
+        const ids = [0, 1, 2].map((k) => (idx ? idx.getX(t + k) : t + k));
+        const ks = ids.map(key);
+        for (let e = 0; e < 3; e++) {
+          const a = ks[e], b = ks[(e + 1) % 3];
+          const k = a < b ? a + '|' + b : b + '|' + a;
+          count.set(k, (count.get(k) || 0) + 1);
+          seg.set(k, [a, b]);
+        }
+      }
+    });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc9c6bf, roughness: 0.9 });
+    const inBuilding = (x, z) => x > -6.4 && x < 6.1 && z > -6.9 && z < 10.4;
+    for (const [k, c] of count) {
+      if (c !== 1) continue;
+      const [a, b] = seg.get(k).map((s) => s.split(',').map(Number));
+      v.set(a[0], 0, a[1]); w.set(b[0], 0, b[1]);
+      const len = v.distanceTo(w);
+      if (len < 0.05 || inBuilding((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len + 0.24, 0.07, 0.24), mat);
+      m.position.set((a[0] + b[0]) / 2, 0.035, (a[1] + b[1]) / 2);
+      m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+      m.receiveShadow = true;
+      this.scene.add(m);
+    }
+  }
+
+  /** The neighbouring unit was cut off the model: close that side with the same white cladding. */
+  addSideWall() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#e4e3e0'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 0, 256, 3); g.fillRect(0, 0, 3, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    const x0 = 5.95, z0 = -6.8, z1 = 10.28, h = 7.8, d = z1 - z0;
+    t.repeat.set(d / 2.4, h / 1.6);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
+    wall.position.set(x0 + 0.06, h / 2, (z0 + z1) / 2);
+    wall.castShadow = wall.receiveShadow = true;
+    this.scene.add(wall);
   }
 
   async loadGLB(path) {
@@ -123,31 +174,29 @@ export class Viewer extends EventTarget {
     let done = 0;
     const tick = (label) => onProgress(++done / steps, label);
 
-    const sky = await this.loadTexture(MOBILE ? 'textures/sky_m.jpg' : 'textures/sky.jpg').catch(() => null);
+    // HDRI surroundings (Circus Maximus, Poly Haven): projected onto the ground so the plaza
+    // continues into the photo; a small Radiance HDR of the same panorama lights the real-time items.
+    const [sky, hdr] = await Promise.all([
+      this.loadTexture(MOBILE ? 'textures/sky_m.jpg' : 'textures/sky.jpg').catch(() => null),
+      new RGBELoader().loadAsync(asset('textures/sky_env.hdr')).catch(() => null),
+    ]);
     if (sky) {
       sky.colorSpace = THREE.SRGBColorSpace;
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), new THREE.ShaderMaterial({
-        uniforms: { map: { value: sky }, fogC: { value: this.fogColor } },
-        vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: `uniform sampler2D map; uniform vec3 fogC; varying vec3 vDir;
-          void main(){ vec3 d = normalize(vDir);
-            vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-            vec4 c = texture2D(map, uv);
-            // hide the far landscape: horizon dissolves into the fog colour
-            float h = smoothstep(-0.02, 0.32, d.y);
-            gl_FragColor = vec4(mix(fogC, c.rgb, h), 1.0);
-            #include <colorspace_fragment>
-          }`,
-        side: THREE.BackSide, depthWrite: false, toneMapped: false,
-      }));
-      dome.renderOrder = -10;
-      dome.frustumCulled = false;
-      this.scene.add(dome);
-      this.skyDome = dome;
-      const envTex = sky.clone();
-      envTex.mapping = THREE.EquirectangularReflectionMapping;
-      envTex.needsUpdate = true;
-      this.envSky = this.pmrem.fromEquirectangular(envTex).texture;
+      sky.mapping = THREE.EquirectangularReflectionMapping;
+      const H = 4.5;   // projection height: bigger = larger-looking ground detail
+      const box = new GroundedSkybox(sky, H, 260, MOBILE ? 64 : 128);
+      box.position.y = H - 0.04;
+      box.rotation.y = SKY_YAW;
+      box.material.toneMapped = false;
+      box.material.depthWrite = false;
+      box.renderOrder = -10;
+      this.scene.add(box);
+      this.skyDome = box;
+    }
+    if (hdr) {
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      this.envSky = this.pmrem.fromEquirectangular(hdr).texture;
+      hdr.dispose();
     }
     tick('sky');
 
@@ -169,6 +218,7 @@ export class Viewer extends EventTarget {
         });
         gltf.scene.name = 'ENV_' + z;
         this.zoneGroups[z] = gltf.scene;
+        if (z === 'ground') this.addPlazaEdge(gltf.scene);
         this.scene.add(gltf.scene);
       } catch (e) {
         console.warn('env missing', z, e);
@@ -208,7 +258,7 @@ export class Viewer extends EventTarget {
       this.projectors = g.scene;
       this.scene.add(g.scene);
     } catch (e) { console.warn('projectors', e); }
-    this.surroundings = buildSurroundings(this.scene);
+    this.addSideWall();
     // blackout-curtain hem: hides the ragged bottom edge of the curtain line between lobby and projection room
     const hem = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 0.5), new THREE.MeshBasicMaterial({ color: 0x060606, toneMapped: false }));
     hem.position.set(-0.2, 0.26, -0.95);
@@ -259,8 +309,6 @@ export class Viewer extends EventTarget {
     if (this.zoneGroups.upper) this.zoneGroups.upper.visible = !map;
     if (this.skyDome) this.skyDome.visible = !map;
     this.scene.background = map ? new THREE.Color(0xe9e7e2) : this.fogColor.clone();
-    this.scene.fog = map ? null : new THREE.Fog(this.fogColor, 24, 62);
-    if (this.farGround) this.farGround.visible = !map;
     if (map) this.mapNav.fit();
     this.dispatchEvent(new CustomEvent('mode', { detail: mode }));
   }
@@ -299,7 +347,6 @@ export class Viewer extends EventTarget {
     if (this.mode === '3d') this.nav.update(dt);
     for (const f of this.tickers) f(dt, t);
     const p = this.camera.position;
-    if (this.skyDome) this.skyDome.position.copy(this.activeCamera.position);
     const z = zoneAt(p.x, p.z) || (p.z < -6.8 ? 'entrance' : this.currentZone);
     if (z !== this.currentZone) {
       this.currentZone = z;
