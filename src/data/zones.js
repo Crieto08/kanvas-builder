@@ -29,7 +29,7 @@ export const ZONE_ORDER = ['entrance', 'lobby', 'room'];
 
 // walkable area for the first-person camera (union of rectangles)
 export const WALKABLE = [
-  { x0: -12, x1: 17, z0: -19.5, z1: -6.85 },
+  { x0: -9.7, x1: 9.7, z0: -19.3, z1: -6.85 },   // the alley between the two shop rows (alley.js)
   { x0: -5.5, x1: 1.4, z0: -6.9, z1: -1.4 },
   { x0: -5.5, x1: 5.1, z0: -1.45, z1: 9.4 },
 ];

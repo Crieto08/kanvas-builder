@@ -1,0 +1,2 @@
+{ "name": "kanvas-glbfix", "private": true, "type": "module",
+  "dependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "draco3dgltf": "^1.5", "jpeg-js": "^0.4" } }

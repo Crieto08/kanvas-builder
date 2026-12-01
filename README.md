@@ -89,6 +89,25 @@ a fotó kavicsos terébe fut ki. Fájlok: `public/textures/sky.jpg` (4K, hátté
 `sky_env.hdr` (kis HDR, a valós idejű tárgyak megvilágítása). Elforgatás: `SKY_YAW` a `src/scene/viewer.js` tetején;
 a talaj méretaránya: `H` ugyanott. Új HDRI-hoz ugyanígy kell előállítani a három fájlt.
 
+### Sikátor
+
+A valódi Kanvas egy sétálóutcában áll: `src/scene/alley.js` építi fel a két oldalsó üzletsort, a homlokzattal
+egy síkban álló szomszéd egységeket és a fényfüzéreket. Szélesség: `ALLEY.xIn` (a járható terület a
+`src/data/zones.js` `WALKABLE` első téglalapja – a kettőt együtt kell állítani).
+
+### Homlokzat-javítás (exterior GLB)
+
+A bake forrásában két hiba volt: a felső ablaksor feletti sávnál egy befelé néző panel ült a homlokzat előtt
+(feketére sült), a két sarkon pedig egymásra fedő, egysíkú lapok z-fightoltak. A javítás az exportált
+`env_exterior.glb`-n fut (újrabake után újra kell futtatni):
+
+```
+cd _pipeline/glbfix && npm i
+node fix_exterior.mjs ../../public/models/env_exterior.glb ../../public/textures/lm_exterior.jpg ../../public/models/env_exterior.glb
+```
+
+A fekete sáv helyére a `textures/facade_band.jpg` csík kerül (`addFacadeBand` a viewer.js-ben).
+
 ## Telefonos (könnyített) mód
 
 Telefonon és tableten automatikusan könnyített minőség fut (`src/device.js`), mert a teljes

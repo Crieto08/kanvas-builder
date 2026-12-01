@@ -64,9 +64,29 @@ export class FirstPersonNav {
       this.stopTour(); this.anim = null;
       this.move(-Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY) * 0.004, 0.6), 0);
     }, { passive: false });
-    window.addEventListener('keydown', (e) => { if (!isTyping()) this.keys.add(e.code); });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    // Held-key movement. Browsers drop the keyup when a modifier is involved (Cmd/Ctrl+D on macOS),
+    // when the context menu or a dialog steals focus, or the tab is hidden — so the key used to stay
+    // "pressed" forever. Ignore chorded keys, clear on every focus loss, and expire keys that stopped
+    // auto-repeating.
+    const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
+    this.lastKey = 0;
+    const clear = () => this.keys.clear();
+    this.clearKeys = clear;
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) { clear(); return; }
+      if (isTyping() || !MOVE.has(e.code)) return;
+      this.keys.add(e.code);
+      this.lastKey = performance.now();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (['MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight'].includes(e.code)) clear();
+      this.keys.delete(e.code);
+    });
+    window.addEventListener('blur', clear);
+    window.addEventListener('contextmenu', clear);
+    window.addEventListener('focusin', () => { if (isTyping()) clear(); });
+    document.addEventListener('visibilitychange', clear);
+
   }
 
   get dir() {
@@ -145,7 +165,9 @@ export class FirstPersonNav {
       this.pitch = A.p0 + (A.p1 - A.p0) * k;
       if (A.t >= 1) this.anim = null;
     } else if (!isTyping()) {
-      const K = this.keys, sp = (K.has('ShiftLeft') ? 4.5 : 2.2) * dt;
+      // a held key auto-repeats keydown; if nothing has arrived for a while the keyup was lost
+      if (this.keys.size && performance.now() - this.lastKey > 1500) this.keys.clear();
+      const K = this.keys, sp = ((K.has('ShiftLeft') || K.has('ShiftRight')) ? 4.5 : 2.2) * dt;
       let f = 0, s = 0;
       if (K.has('KeyW') || K.has('ArrowUp')) f += sp;
       if (K.has('KeyS') || K.has('ArrowDown')) f -= sp;

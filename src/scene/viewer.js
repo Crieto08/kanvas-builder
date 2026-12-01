@@ -7,6 +7,7 @@ import { ZONES, ZONE_ORDER, zoneAt } from '../data/zones.js';
 import { FirstPersonNav, MapNav } from './navigation.js';
 import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { buildAlley } from './alley.js';
 import { MOBILE } from '../device.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -140,6 +141,23 @@ export class Viewer extends EventTarget {
     }
   }
 
+  /** The strip above the upper windows baked black (a back-facing panel sat in front of it in the source
+   *  scene); cover it with a strip of the facade's own baked tone. */
+  addFacadeBand() {
+    const t = this.texLoader.load(asset('textures/facade_band.jpg'));
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.x = -1; t.offset.x = 1;   // texture runs from x=-6.25 to 5.95, the plane is turned to face -z
+    const x0 = -6.25, x1 = 5.95, y0 = 6.93, y1 = 7.765;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+    m.rotation.y = Math.PI;
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, -6.825);   // in front of the fin ends (-6.818)
+    this.scene.add(m);
+    // clean coping over the roof edge (the baked edge faces flicker when seen from below)
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.04, 0.16, 0.26), new THREE.MeshBasicMaterial({ color: 0xd9d9d9, toneMapped: false }));
+    cap.position.set((x0 + x1) / 2, 7.78, -6.71);   // front face at -6.84
+    this.scene.add(cap);
+  }
+
   /** The neighbouring unit was cut off the model: close that side with the same white cladding. */
   addSideWall() {
     const c = document.createElement('canvas');
@@ -219,6 +237,7 @@ export class Viewer extends EventTarget {
         gltf.scene.name = 'ENV_' + z;
         this.zoneGroups[z] = gltf.scene;
         if (z === 'ground') this.addPlazaEdge(gltf.scene);
+        if (z === 'exterior') this.addFacadeBand();
         this.scene.add(gltf.scene);
       } catch (e) {
         console.warn('env missing', z, e);
@@ -259,6 +278,7 @@ export class Viewer extends EventTarget {
       this.scene.add(g.scene);
     } catch (e) { console.warn('projectors', e); }
     this.addSideWall();
+    this.alley = buildAlley(this.scene);
     // blackout-curtain hem: hides the ragged bottom edge of the curtain line between lobby and projection room
     const hem = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 0.5), new THREE.MeshBasicMaterial({ color: 0x060606, toneMapped: false }));
     hem.position.set(-0.2, 0.26, -0.95);
