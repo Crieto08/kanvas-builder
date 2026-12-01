@@ -10,6 +10,25 @@
  },
  "items": [
   {
+   "id": "bf_entrance",
+   "name": "B-Frame sign",
+   "cat": "display",
+   "zones": [
+    "entrance",
+    "lobby",
+    "room"
+   ],
+   "price": 90,
+   "setup": 50,
+   "model": "glb:models/catalog/bf_entrance.glb",
+   "mount": "floor",
+   "print": [
+    "Material #86"
+   ],
+   "defaultPrint": "b_frame",
+   "desc": "110 × 220 cm sign with your graphic"
+  },
+  {
    "id": "reception_counter",
    "name": "Welcome counter",
    "cat": "display",
@@ -58,7 +77,8 @@
    "print": [
     "auto"
    ],
-   "desc": "85 × 200 cm"
+   "desc": "85 × 200 cm",
+   "defaultPrint": "vertical_tv"
   },
   {
    "id": "beach_flag",
@@ -270,7 +290,8 @@
    "mount": "floor",
    "screen": [
     "auto"
-   ]
+   ],
+   "defaultScreen": "tv"
   },
   {
    "id": "red_carpet",
@@ -315,7 +336,8 @@
    "mount": "floor",
    "screen": [
     "Material.012"
-   ]
+   ],
+   "defaultScreen": "touch"
   },
   {
    "id": "tv_stand",
@@ -332,7 +354,8 @@
    "mount": "floor",
    "screen": [
     "auto"
-   ]
+   ],
+   "defaultScreen": "tv"
   },
   {
    "id": "bf_tv",
@@ -351,7 +374,8 @@
    ],
    "screen": [
     "Chrome Clean"
-   ]
+   ],
+   "defaultScreen": "tv"
   },
   {
    "id": "bf_tvmount",
@@ -636,6 +660,19 @@
    "price": 20,
    "setup": 0,
    "model": "glb:models/catalog/table_plant.glb",
+   "mount": "floor"
+  },
+  {
+   "id": "tree_vase",
+   "name": "Tree in marble planter",
+   "cat": "plants",
+   "zones": [
+    "entrance",
+    "lobby"
+   ],
+   "price": 45,
+   "setup": 15,
+   "model": "glb:models/catalog/tree_vase.glb",
    "mount": "floor"
   }
  ]

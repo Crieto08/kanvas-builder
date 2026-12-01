@@ -10,6 +10,9 @@ Böngészős 3D rendezvénytervező a Kanvas helyszínhez. A látogató bejárha
 - **3 zóna** – Bejárat, Előtér, Vetítőterem; zónánként ajánlott katalógus (vagy „Összes”).
 - **Berendezés** – 42 elem (bútor, pult, B-Frame elemek, roll-up, kiosk, TV, csokiszökőkút, széksor, bankettasztal, jógamatrac, pódium, autó forgó pódiumon, növények…). Gizmóval mozgatható/forgatható (G / E / R / Del / Ctrl+D). Csak a felhasználó által lerakott elemek mozgathatók, a helyszín alapberendezése fix.
 - **Falra szerelhető elemek** – plakát, képek: kattints egy falra, utána a fal síkjában mozgatható.
+- **Alap berendezés** – a kinti fák, a bejárati B-Frame, a kanapé, a dohányzóasztal és a növények alapból a helyükön vannak, ingyenesek, de mozgathatók és törölhetők („Restore venue décor” visszarakja). Fix: TV, kiosk, recepciós pult.
+- **Kész grafikák** – minden kijelzőn/vetítőfelületen éles alapkép (`public/presets`, `public/config/presets.json`), galériából választható; saját feltöltés felárral. Előtéri fal: molinó / semmi / 2 keretes kép.
+- **Teremvilágítás** – Auto/On/Dim/Off; Auto módban vetítéskor besötétedik a terem, így látszik a tartalom.
 - **Saját grafika** – kép vagy videó (mp4/webm) a 3 vetítőfalra + padlóra, az előtéri TV-re, a kioskra, a falon lévő molinóra, a bejárati B-Frame táblára és minden nyomtatható/kijelzős tárgyra. A fájlok csak a böngészőben maradnak.
 - **Árajánlat** – óradíj × órák (helyszín) + főpróba óradíj × órák + tárgyak bérlése (alkalmanként, vagy `itemPricing: "perHour"` esetén óránként) + telepítés + grafikai felületek + ÁFA. PDF letöltés (nyomtatás), ajánlatkérés e-mailben, terv mentése/betöltése JSON-ban, automatikus mentés a böngészőbe.
 - **Órás foglalás** – nap + kezdési időpont + hány óra, külön a kiállításra és a főpróbára. A foglalt órák áthúzva, a részben foglalt napok jelölve; a főpróbának a kiállítás kezdete előtt véget kell érnie.
@@ -36,6 +39,11 @@ npm run build    # statikus build a dist/ mappába
    ```
 2. Másold a `github-pages-deploy.yml` fájlt ide: `.github/workflows/deploy.yml` (mappákat hozd létre), commitold és pushold.
 3. GitHubon: **Settings → Pages → Source: GitHub Actions**. Ezután minden push buildel és kitelepít: `https://crieto08.github.io/kanvas-builder/`.
+
+## Online (GitHub Pages)
+
+Élő oldal: https://crieto08.github.io/kanvas-builder/ – a Pages a `main` ág `/docs` mappáját szolgálja ki.
+Módosítás után: `npm run build:pages`, majd commit + push (GitHub Desktop).
 
 ## Beépítés a meglévő weboldalba
 

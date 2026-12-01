@@ -4,7 +4,8 @@ import { icon } from './icons.js';
 import { computeQuote, money, surfaceKind } from './quote.js';
 import { Calendar, Availability, fmtBooking } from './calendar.js';
 import { ZONES, ZONE_ORDER } from '../data/zones.js';
-import { contentFromFile, thumbOf } from '../scene/content.js';
+import { contentFromFile, contentFromPreset, thumbOf } from '../scene/content.js';
+import { asset } from '../scene/viewer.js';
 import { ThumbRenderer } from './thumbs.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,8 +13,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const TINTS = ['#f2f1ee', '#1b1b1d', '#8e1018', '#d27d2d', '#e9c46a', '#6b8f71', '#355c7d', '#5c6670', '#b3121d', '#7b2cbf'];
 
 export class UI {
-  constructor({ viewer, editor, surfaces, catalog, pricing, availability, state, save }) {
-    Object.assign(this, { viewer, editor, surfaces, catalog, pricing, availability, state, save });
+  constructor({ viewer, editor, surfaces, catalog, pricing, availability, presets, defaults, state, save }) {
+    Object.assign(this, { viewer, editor, surfaces, catalog, pricing, availability, presets, defaults, state, save });
     this.root = $('#ui');
     this.tab = 'items';
     this.filterZone = true;
@@ -31,7 +32,7 @@ export class UI {
   shell() {
     this.root.innerHTML = `
       <header class="topbar glass">
-        <div class="brand">kanvas<span>${t('tagline')}</span></div>
+        <div class="brand"><img src="${asset('kanvas_logo.svg')}" alt="Kanvas"/><span>${t('tagline')}</span></div>
         <nav class="zones" id="zone-nav"></nav>
         <div class="top-actions">
           <button class="pill-btn" id="btn-tour">${icon('play', 16)}<span>${t('tour')}</span></button>
@@ -88,7 +89,7 @@ export class UI {
     ed.addEventListener('change', () => { this.renderDock(); this.renderInspector(); if (this.tab === 'layout') this.renderPanel(); this.renderCount(); this.save(); });
     ed.addEventListener('placing', (e) => { this.renderPlacing(e.detail); if (e.detail && window.innerWidth <= 900) $('#panel').classList.add('collapsed'); });
     ed.addEventListener('busy', (e) => document.body.classList.toggle('busy', e.detail));
-    this.surfaces.addEventListener('change', () => { this.renderDock(); if (this.tab === 'graphics') this.renderPanel(); });
+    this.surfaces.addEventListener('change', () => { this.updateRoomLight(); this.renderDock(); if (this.tab === 'graphics') this.renderPanel(); this.save(); });
     window.addEventListener('resize', () => this.renderMapLabels());
   }
 
@@ -233,39 +234,68 @@ export class UI {
     }
   }
 
+  presetStrip(attr, key, current) {
+    return `<div class="presets">${this.presets.map((p) => `<button class="pthumb ${current === p.id ? 'on' : ''}" ${attr}="${key}" data-preset="${p.id}" title="${esc(p.name)}"><img src="${asset(p.thumb)}" alt="${esc(p.name)}" loading="lazy"/></button>`).join('')}</div>`;
+  }
+
+  async applyPreset(id) {
+    const p = this.presets.find((x) => x.id === id);
+    return p ? contentFromPreset(p, asset(p.file)) : null;
+  }
+
   renderGraphics(body) {
-    const S = this.surfaces.list;
+    const S = this.surfaces;
     const byZone = {};
-    for (const s of Object.values(S)) (byZone[s.zone] ||= []).push(s);
-    body.innerHTML = `<p class="intro">${t('graphicsIntro')}</p>` + ZONE_ORDER.filter((z) => byZone[z]).map((z) => `
-      <h4 class="group-title">${L(ZONES[z].label)}</h4>
-      ${z === 'room' ? `<div class="row-actions"><button class="ghost-btn" data-allwalls>${icon('upload', 15)}${t('applyAllWalls')}</button><button class="ghost-btn" data-sync>${icon('sync', 15)}${t('syncVideos')}</button></div>` : ''}
-      ${byZone[z].map((s) => `
-        <div class="surf ${s.content ? 'has' : ''}">
-          <div class="surf-thumb">${s.content ? `<img src="${thumbOf(s.content)}" alt=""/>` : icon('image', 20)}${s.content?.kind === 'video' ? '<b>▶</b>' : ''}</div>
-          <div class="surf-main">
-            <strong>${esc(L(s.label))}</strong>
-            <small>${s.content ? esc(s.content.name) : t('noContent')} · ${money(this.pricing.surfaces[surfaceKind(s)].setup, this.pricing)}</small>
-            <div class="surf-actions">
-              <button class="mini" data-up="${s.key}">${icon('upload', 14)}${s.content ? t('replace') : t('upload')}</button>
-              ${s.content && !s.special ? `<select class="mini" data-fit="${s.key}"><option value="cover" ${s.fit === 'cover' ? 'selected' : ''}>${t('fitCover')}</option><option value="stretch" ${s.fit === 'stretch' ? 'selected' : ''}>${t('fitStretch')}</option></select>` : ''}
-              ${s.def ? `<button class="mini" data-look="${s.key}" title="${t('focus')}">${icon('eye', 14)}</button>` : ''}
-              ${s.content ? `<button class="mini danger" data-clear="${s.key}" title="${t('clear')}">${icon('x', 14)}</button>` : ''}
+    for (const s of S.active()) (byZone[s.zone] ||= []).push(s);
+    const fee = (s) => this.pricing.surfaces[surfaceKind(s)].setup;
+    const row = (s) => `
+        <div class="surf ${s.content && !s.content.preset ? 'has' : ''}">
+          <div class="surf-top">
+            <div class="surf-thumb">${s.content ? `<img src="${thumbOf(s.content)}" alt=""/>` : icon('image', 20)}${s.content?.kind === 'video' ? '<b>▶</b>' : ''}</div>
+            <div class="surf-main">
+              <strong>${esc(L(s.label))}</strong>
+              <small>${s.content ? esc(s.content.name) + (s.content.preset ? ` · ${t('free')}` : ` · ${money(fee(s), this.pricing)}`) : t('noContent')}</small>
+              <div class="surf-actions">
+                <button class="mini" data-up="${s.key}">${icon('upload', 14)}${t('uploadOwn')}</button>
+                ${s.content && !s.meshes ? `<select class="mini" data-fit="${s.key}"><option value="cover" ${s.fit === 'cover' ? 'selected' : ''}>${t('fitCover')}</option><option value="stretch" ${s.fit === 'stretch' ? 'selected' : ''}>${t('fitStretch')}</option></select>` : ''}
+                <button class="mini" data-look="${s.key}" title="${t('focus')}">${icon('eye', 14)}</button>
+                ${s.content ? `<button class="mini danger" data-clear="${s.key}" title="${t('clear')}">${icon('x', 14)}</button>` : ''}
+              </div>
             </div>
           </div>
-        </div>`).join('')}`).join('');
-    body.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => this.pickFile(async (c) => {
-      this.surfaces.set(b.dataset.up, c);
-      this.lookAtSurface(b.dataset.up);
-    })));
-    body.querySelectorAll('[data-fit]').forEach((s) => s.addEventListener('change', () => this.surfaces.setFit(s.dataset.fit, s.value)));
+          ${this.presetStrip('data-sp', s.key, s.content?.preset)}
+        </div>`;
+    const light = this.state.roomLight || 'auto';
+    body.innerHTML = `<p class="intro">${t('graphicsIntro')}</p>` + ['room', 'lobby', 'entrance'].filter((z) => byZone[z] || z === 'lobby').map((z) => `
+      <h4 class="group-title">${L(ZONES[z].label)}</h4>
+      ${z === 'room' ? `
+        <div class="opt-row"><label>${t('roomLights')}</label>
+          <div class="seg small">${['auto', 'on', 'dim', 'off'].map((k) => `<button data-light="${k}" class="${light === k ? 'on' : ''}">${t('light_' + k)}</button>`).join('')}</div></div>
+        <div class="row-actions"><button class="ghost-btn" data-allwalls>${icon('upload', 15)}${t('applyAllWalls')}</button><button class="ghost-btn" data-sync>${icon('sync', 15)}${t('syncVideos')}</button></div>` : ''}
+      ${z === 'lobby' ? `
+        <div class="opt-row"><label>${t('lobbyWall')}</label>
+          <div class="seg small">${['banner', 'none', 'frames'].map((k) => `<button data-wall="${k}" class="${S.wallMode === k ? 'on' : ''}">${t('wall_' + k)}</button>`).join('')}</div></div>` : ''}
+      ${(byZone[z] || []).map(row).join('')}`).join('') + `<p class="muted small">${t('entranceHint')}</p>`;
+
+    body.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => this.pickFile((c) => { S.set(b.dataset.up, c); this.lookAtSurface(b.dataset.up); })));
+    body.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', async () => { S.set(b.dataset.sp, await this.applyPreset(b.dataset.preset)); }));
+    body.querySelectorAll('[data-fit]').forEach((x) => x.addEventListener('change', () => S.setFit(x.dataset.fit, x.value)));
     body.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => this.lookAtSurface(b.dataset.look)));
-    body.querySelectorAll('[data-clear]').forEach((b) => b.addEventListener('click', () => this.surfaces.set(b.dataset.clear, null)));
+    body.querySelectorAll('[data-clear]').forEach((b) => b.addEventListener('click', () => S.set(b.dataset.clear, null)));
+    body.querySelectorAll('[data-light]').forEach((b) => b.addEventListener('click', () => { this.state.roomLight = b.dataset.light; this.updateRoomLight(); this.renderPanel(); this.save(); }));
+    body.querySelectorAll('[data-wall]').forEach((b) => b.addEventListener('click', () => { S.setWallMode(b.dataset.wall); this.lookAtSurface('banner_lobby'); this.save(); }));
     body.querySelector('[data-allwalls]')?.addEventListener('click', () => this.pickFile((c) => {
-      ['wall_left', 'wall_back', 'wall_right', 'floor'].forEach((k) => this.surfaces.list[k] && this.surfaces.set(k, c));
+      ['wall_left', 'wall_back', 'wall_right', 'floor'].forEach((k) => S.list[k] && S.set(k, c));
       this.lookAtSurface('wall_back');
     }));
-    body.querySelector('[data-sync]')?.addEventListener('click', () => this.surfaces.syncVideos());
+    body.querySelector('[data-sync]')?.addEventListener('click', () => S.syncVideos());
+  }
+
+  /** Projection reads best in a dark room: 'auto' dims the room whenever something is projected. */
+  updateRoomLight() {
+    const m = this.state.roomLight || 'auto';
+    const lv = { on: 1, dim: 0.45, off: 0.14 }[m] ?? (this.surfaces.hasProjection() ? 0.2 : 1);
+    this.viewer.setRoomLight(lv);
   }
 
   lookAtSurface(key) {
@@ -278,7 +308,11 @@ export class UI {
 
   renderLayout(body) {
     const items = this.editor.items;
-    if (!items.length) { body.innerHTML = `<p class="empty big">${t('emptyLayout')}</p>`; return; }
+    if (!items.length) {
+      body.innerHTML = `<p class="empty big">${t('emptyLayout')}</p><button class="ghost-btn wide" id="btn-defaults">${icon('reset', 15)}${t('resetDefaults')}</button>`;
+      $('#btn-defaults', body).addEventListener('click', () => this.resetDefaults());
+      return;
+    }
     body.innerHTML = ZONE_ORDER.map((z) => {
       const list = items.filter((i) => i.zone === z);
       if (!list.length) return '';
@@ -286,10 +320,10 @@ export class UI {
         <div class="lrow ${this.editor.selected === it ? 'on' : ''}" data-sel="${it.uid}">
           <span class="lthumb"><img src="${this.thumbs.cache.get(it.def.id) || ''}" alt=""/></span>
           <span class="lname">${esc(L(it.def.name))}${it.print || it.screen ? ' ' + icon('image', 12) : ''}</span>
-          <span class="lprice">${money(it.def.price, this.pricing)}</span>
+          <span class="lprice">${it.included ? `<span class="inc-badge">${t('included')}</span>` : money(it.def.price, this.pricing)}</span>
           <button class="mini danger" data-del="${it.uid}">${icon('trash', 14)}</button>
         </div>`).join('');
-    }).join('') + `<button class="ghost-btn wide" id="btn-reset">${icon('reset', 15)}${t('reset')}</button>`;
+    }).join('') + `<div class="row-actions wide"><button class="ghost-btn" id="btn-defaults">${icon('reset', 15)}${t('resetDefaults')}</button><button class="ghost-btn danger" id="btn-reset">${icon('trash', 15)}${t('reset')}</button></div>`;
     body.querySelectorAll('[data-sel]').forEach((r) => r.addEventListener('click', (e) => {
       if (e.target.closest('[data-del]')) return;
       const it = items.find((i) => i.uid === +r.dataset.sel);
@@ -299,6 +333,13 @@ export class UI {
     }));
     body.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => this.editor.remove(items.find((i) => i.uid === +b.dataset.del))));
     $('#btn-reset', body).addEventListener('click', () => { if (confirm(t('resetConfirm'))) this.editor.clear(); });
+    $('#btn-defaults', body).addEventListener('click', () => this.resetDefaults());
+  }
+
+  /** Put the venue's own décor (trees, B-Frame, sofa, plants…) back in its original place. */
+  async resetDefaults() {
+    this.editor.clear();
+    await this.editor.restore((this.defaults || []).map((d) => ({ id: d.id, p: d.p, r: d.r || 0, inc: true })));
   }
 
   focusItem(it) {
@@ -327,7 +368,7 @@ export class UI {
         <button class="icon-btn" data-act="close">${icon('x')}</button>
       </div>
       ${d.desc ? `<p class="insp-desc">${esc(L(d.desc))}</p>` : ''}
-      <div class="insp-price"><b>${money(d.price, this.pricing)}</b> ${this.unit()} · ${money(d.setup || 0, this.pricing)} ${t('setup')}</div>
+      <div class="insp-price">${it.included ? `<span class="inc-badge">${t('included')}</span> ${t('includedHint')}` : `<b>${money(d.price, this.pricing)}</b> ${this.unit()} · ${money(d.setup || 0, this.pricing)} ${t('setup')}`}</div>
       <div class="insp-tools">
         <button data-act="translate" class="${this.editor.mode !== 'rotate' || wall ? 'on' : ''}">${icon('move', 16)}${t('move')}</button>
         ${wall ? '' : `<button data-act="rotate" class="${this.editor.mode === 'rotate' ? 'on' : ''}">${icon('rotate', 16)}${t('rotate')}</button>
@@ -341,7 +382,7 @@ export class UI {
         <button class="ghost-btn danger" data-act="del">${icon('trash', 15)}${t('remove')}</button>
       </div>`;
     el.onclick = (e) => {
-      const b = e.target.closest('[data-act],[data-tint],[data-slot],[data-slotclear]');
+      const b = e.target.closest('[data-act],[data-tint],[data-slot],[data-slotclear],[data-ipreset]');
       if (!b) return;
       const a = b.dataset.act;
       if (a === 'close') this.editor.select(null);
@@ -353,16 +394,18 @@ export class UI {
       else if (b.dataset.tint) this.editor.setTint(it, b.dataset.tint);
       else if (b.dataset.slot) this.pickFile((c) => this.editor.setContent(it, b.dataset.slot, c), b.dataset.slot === 'print' ? 'image/*' : undefined);
       else if (b.dataset.slotclear) this.editor.setContent(it, b.dataset.slotclear, null);
+      else if (b.dataset.ipreset) this.applyPreset(b.dataset.preset).then((c) => this.editor.setContent(it, b.dataset.ipreset, c));
     };
     $('[data-tintc]', el)?.addEventListener('input', (e) => this.editor.setTint(it, e.target.value));
   }
 
   slotHtml(it, slot, label) {
     const c = it[slot];
-    return `<div class="insp-sec"><label>${label} <small>+${money(this.pricing.itemPrintFee || 0, this.pricing)}</small></label>
+    return `<div class="insp-sec"><label>${label} <small>${t('customFee')} +${money(this.pricing.itemPrintFee || 0, this.pricing)}</small></label>
       <div class="slot">${c ? `<img src="${thumbOf(c)}" alt=""/><span>${esc(c.name)}</span>` : `<span class="muted">${t('noContent')}</span>`}
-      <button class="mini" data-slot="${slot}">${icon('upload', 14)}${c ? t('replace') : t('upload')}</button>
-      ${c ? `<button class="mini danger" data-slotclear="${slot}">${icon('x', 14)}</button>` : ''}</div></div>`;
+      <button class="mini" data-slot="${slot}">${icon('upload', 14)}${t('uploadOwn')}</button>
+      ${c ? `<button class="mini danger" data-slotclear="${slot}">${icon('x', 14)}</button>` : ''}</div>
+      ${this.presetStrip('data-ipreset', slot, c?.preset)}</div>`;
   }
 
   pickFile(cb, accept) {
@@ -391,7 +434,7 @@ export class UI {
   }
 
   quote() {
-    return computeQuote({ pricing: this.pricing, items: this.editor.items, surfaces: Object.values(this.surfaces.list), booking: this.state });
+    return computeQuote({ pricing: this.pricing, items: this.editor.items, surfaces: this.surfaces.active(), booking: this.state });
   }
 
   changeHours(delta) {
@@ -506,7 +549,7 @@ export class UI {
     this.editor.tc.getHelper().visible = true;
     $('#print-root').innerHTML = `
       <div class="pq">
-        <div class="pq-head"><div class="brand-xl">kanvas<span>${t('tagline')}</span></div><div>${new Date().toLocaleDateString('en-GB')}</div></div>
+        <div class="pq-head"><div class="brand-xl"><img src="${asset('kanvas_logo.svg')}" alt="Kanvas" style="margin:0"/><span>${t('tagline')}</span></div><div>${new Date().toLocaleDateString('en-GB')}</div></div>
         <h1>${t('quoteTitle')}</h1>
         <img src="${img}" alt=""/>
         <table class="pq-meta">

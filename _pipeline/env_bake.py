@@ -29,7 +29,7 @@ sc = bpy.context.scene
 vl = bpy.context.view_layer
 
 # ---------------------------------------------------------------- geometry constants (Blender Z-up)
-CROP = dict(x0=-12.6, x1=17.8, y0=-10.6, y1=20.6, z1=9.6)
+CROP = dict(x0=-12.6, x1=17.8, y0=-10.6, y1=19.4, z1=9.6)
 BX0, BX1 = -6.25, 5.85      # building (Kanvas unit) x-range
 YL = 1.30                    # lobby / projection room partition
 YF = 6.73                    # front facade
@@ -37,13 +37,27 @@ ZU = 4.62                    # ground floor ceiling
 ROOM_W = float(argv[3]) if len(argv) > 3 else 450
 LOBBY_W = float(argv[4]) if len(argv) > 4 else 450
 ZONE_EXPOSURE = {"room": 0.8, "lobby": 0.6, "upper": 0.6, "exterior": 0.0, "ground": 0.0}
-ZONE_RES = {"room": RES, "lobby": RES, "exterior": RES, "ground": RES, "upper": max(1024, RES // 4)}
+HI_RES = int(argv[5]) if len(argv) > 5 else RES
+ZONE_RES = {"room": HI_RES, "lobby": HI_RES, "exterior": RES, "ground": RES, "upper": max(1024, RES // 4)}
 
-FOLIAGE = {"tree.001", "tree.003", "plant_93_02", "plant_93_02.001", "plant_93_02.002",
-           "Palm Pritchardia Pacifica Small", "House Plant Dracaena Lemon Lime", "Indoor Table  Plant",
-           "Falling Plant", "Base LEAF", "Steam1", "Steam2", "Steam3", "Steam4", "Steam5"}
+FOLIAGE = {"Indoor Table  Plant"}
 DOOR_LEAVES = {"AM109_028_00", "AM109_028_03", "AM109_028_004", "AM109_028_005"}
-SPECIAL = {"simply_cloth__0": "banner", "B-One_001": "bframe_entrance"}
+# removable "venue default" items: exported via catalog_export.py, placed by default, not baked
+DEFAULTS = {
+    "tree_left": ("tree_vase", ["tree.001", "Blue_vase.001", "soil.001"]),
+    "tree_right": ("tree_vase", ["tree.003", "Blue_vase", "soil"]),
+    "bframe_entrance": ("bf_entrance", ["B-One_001"]),
+    "sofa": ("sofa_curved", ["Curved sofa", "Cylinder.006", "Vert.021", "pillow", "pillow.001"]),
+    "coffee": ("coffee_table", ["Coffe table"]),
+    "palm_a": ("palm", ["plant_93_02", "plant_93_03.001", "Object001.001"]),
+    "palm_b": ("palm", ["plant_93_02.001", "plant_93_03.002", "Object001.002"]),
+    "palm_c": ("palm", ["plant_93_02.002", "Object001.003"]),
+    "pritchardia": ("pritchardia", ["Palm Pritchardia Pacifica Small", "Blue_vase.002", "soil.002"]),
+    "dracaena": ("dracaena", ["House Plant Dracaena Lemon Lime"]),
+}
+DEFAULT_OBJS = {n: k for k, (_, ns) in DEFAULTS.items() for n in ns}
+REMOVE = {"Falling Plant", "Base LEAF", "Steam1", "Steam2", "Steam3", "Steam4", "Steam5"}
+SPECIAL = {"simply_cloth__0": "banner"}
 GLASS_MATS = ("Glass Clear", "Glass - Optimized", "Glass Safety")
 
 
@@ -120,18 +134,37 @@ def prep():
     for o in list(sc.objects):
         o.hide_set(False)
         o.hide_viewport = False
+    for o in sc.objects:
+        for m in list(getattr(o, "modifiers", [])):
+            if m.type in ("SUBSURF", "MULTIRES"):
+                o.modifiers.remove(m)
     select_only([o for o in sc.objects if o.type == "MESH"])
     bpy.ops.object.make_single_user(object=True, obdata=True, material=False)
     bpy.ops.object.convert(target="MESH")
 
-    groups = {"catalog": [], "foliage": [], "glass": [], "special": [], "bake": [], "hidden": []}
+    groups = {"catalog": [], "foliage": [], "glass": [], "special": [], "bake": [], "hidden": [], "defaults": [], "projectors": []}
+    defaults_out = []
+    for key, (cid, names) in DEFAULTS.items():
+        objs = [bpy.data.objects[n] for n in names if n in bpy.data.objects]
+        if not objs:
+            continue
+        pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+        mn = Vector([min(p[i] for p in pts) for i in range(3)]); mx = Vector([max(p[i] for p in pts) for i in range(3)])
+        cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+        defaults_out.append({"key": key, "id": cid, "p": [round(cx, 3), round(max(0.0, mn.z), 3), round(-cy, 3)], "r": 0})
+    with open(os.path.join(ROOT, "public", "data", "defaults.json"), "w") as f:
+        json.dump(defaults_out, f, indent=1)
     for o in list(sc.objects):
         if o.type != "MESH":
             continue
         if o.hide_render or o.name not in vl.objects:
             groups["hidden"].append(o.name); continue
-        if o.name in DOOR_LEAVES:   # doors are shown open so the walkthrough can pass
+        if o.name in DOOR_LEAVES or o.name in REMOVE:   # doors open, stray hanging plant removed
             bpy.data.objects.remove(o); continue
+        if o.name in DEFAULT_OBJS:
+            o.hide_render = True; groups["defaults"].append(o.name); continue
+        if o.name.startswith("Object_"):   # projectors -> real-time materials
+            groups["projectors"].append(o.name); continue
         if is_catalog(o):
             o.hide_render = True; groups["catalog"].append(o.name); continue
         mn, mx = wbbox(o)
@@ -164,15 +197,13 @@ def prep():
     for n in groups["bake"]:
         o = bpy.data.objects[n]
         t = tris(o)
-        if n.startswith("Object_"):
-            decimate(o, max(400, int(t * 0.18)))
-        elif n.startswith("curtain"):
-            decimate(o, 9000)
-        else:
-            decimate(o, 16000)
+        decimate(o, 40000 if n.startswith("curtain") else 16000)
+    for n in groups["projectors"]:
+        o = bpy.data.objects[n]
+        decimate(o, max(300, int(tris(o) * 0.4)))
     for n in groups["foliage"]:
         o = bpy.data.objects[n]
-        decimate(o, 45000 if n.startswith("tree") else 22000)
+        decimate(o, 22000)
 
     # bisect + split bake objects by zone, crop
     planes = [((0, YL, 0), (0, 1, 0)), ((0, YF, 0), (0, 1, 0)), ((0, 0, ZU), (0, 0, 1)),
@@ -280,7 +311,7 @@ def prep():
         select_only(objs)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
-        margin = 4.0 / ZONE_RES[z]
+        margin = 10.0 / ZONE_RES[z]
         bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=margin)
         bpy.ops.object.mode_set(mode="OBJECT")
         log("uv packed zone", z, len(objs), "objects", sum(tris(o) for o in objs), "tris")
@@ -362,7 +393,7 @@ def bake():
     sc.cycles.samples = SAMPLES
     log("devices", [(d.name, d.type, d.use) for d in prefs.devices], sc.cycles.device)
     sc.cycles.use_denoising = False
-    sc.render.bake.margin = 6
+    sc.render.bake.margin = 16
     sc.render.bake.use_pass_direct = True
     sc.render.bake.use_pass_indirect = True
     sc.render.bake.use_pass_diffuse = True
@@ -370,7 +401,7 @@ def bake():
     sc.render.bake.use_pass_transmission = True
     sc.render.bake.use_pass_emit = True
     sc.render.image_settings.file_format = "JPEG"
-    sc.render.image_settings.quality = 92
+    sc.render.image_settings.quality = 90
     sc.render.image_settings.color_management = "FOLLOW_SCENE"
 
     # world fog looks nice in renders but has no place in a lightmap
@@ -450,7 +481,7 @@ def bake():
             nt.nodes.active = tn
         select_only(objs)
         t = time.time()
-        bpy.ops.object.bake(type="COMBINED", use_clear=True, margin=6, target="IMAGE_TEXTURES")
+        bpy.ops.object.bake(type="COMBINED", use_clear=True, margin=16, target="IMAGE_TEXTURES")
         log("baked", z, res, "in %.1fs" % (time.time() - t))
         sc.view_settings.exposure = ZONE_EXPOSURE.get(z, 0.0)
         img.save_render(os.path.join(OUT_TEX, f"lm_{z}.jpg"), scene=sc)
@@ -532,6 +563,9 @@ def export():
     gl = [bpy.data.objects[n] for n in groups["glass"] if n in bpy.data.objects]
     if gl:
         gltf_export(os.path.join(OUT_MODELS, "glass.glb"), gl, materials="PLACEHOLDER")
+    pr = [bpy.data.objects[n] for n in groups.get("projectors", []) if n in bpy.data.objects]
+    if pr:
+        gltf_export(os.path.join(OUT_MODELS, "projectors.glb"), pr, materials="EXPORT")
     fo = [bpy.data.objects[n] for n in groups["foliage"] if n in bpy.data.objects]
     shrink_images(fo, 1024)
     gltf_export(os.path.join(OUT_MODELS, "foliage.glb"), fo)

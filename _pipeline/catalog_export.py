@@ -1,6 +1,6 @@
 # Export catalog (placeable) items from the source scene as individual GLBs.
 # Run: blender.exe -b Kanvas_WEB_bake_src.blend -P catalog_export.py
-import bpy, os, json, time
+import bpy, bmesh, os, json, time
 from mathutils import Vector
 
 ROOT = r"C:\Users\komro\Desktop\kanvas-builder"
@@ -68,6 +68,8 @@ ITEMS = {
     "sofa_curved": ["Curved sofa", "Cylinder.006", "Vert.021", "pillow"],
     "coffee_table": ["Coffe table"],
     "palm": ["plant_93_02", "plant_93_03.001", "Object001.001"],
+    "tree_vase": ["tree.003", "Blue_vase", "soil"],
+    "bf_entrance": ["B-One_001"],
     "dracaena": ["House Plant Dracaena Lemon Lime"],
     "table_plant": ["Indoor Table  Plant"],
     "pritchardia": ["Palm Pritchardia Pacifica Small", "Blue_vase.002", "soil.002"],
@@ -75,7 +77,8 @@ ITEMS = {
     "painting_hillside": ["telaio d", "telaio", "Tela", "SCREW.004"],
     "painting_freeform": ["Tela.001", "SCREW.001"],
 }
-TARGET = {"palm": 30000, "dracaena": 30000, "pritchardia": 30000, "sofa_curved": 40000}
+THIN = {"tree_vase": 0.42}   # keep this share of leaf cards instead of collapse-decimating (no spikes)
+TARGET = {"tree_vase": 10**9, "palm": 30000, "dracaena": 30000, "pritchardia": 30000, "sofa_curved": 40000}
 
 meta = {}
 for key, names in ITEMS.items():
@@ -90,7 +93,8 @@ for key, names in ITEMS.items():
         d.matrix_world = o.matrix_world.copy()
         sc.collection.objects.link(d)
         for m in list(d.modifiers):
-            pass
+            if m.type in ("SUBSURF", "MULTIRES"):
+                d.modifiers.remove(m)
         dups.append(d)
     for o in vl.objects:
         o.select_set(False)
@@ -99,6 +103,35 @@ for key, names in ITEMS.items():
     vl.objects.active = dups[0]
     bpy.ops.object.convert(target="MESH")
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if key in THIN:
+        import random
+        random.seed(7)
+        for d in dups:
+            me = d.data
+            if len(me.polygons) < 50000:
+                continue
+            counts = {}
+            for p in me.polygons:
+                counts[p.material_index] = counts.get(p.material_index, 0) + 1
+            leaf = max(counts, key=counts.get)
+            bm = bmesh.new(); bm.from_mesh(me)
+            seen, kill = set(), []
+            for f in bm.faces:
+                if f.index in seen or f.material_index != leaf:
+                    continue
+                island, stack = [], [f]
+                seen.add(f.index)
+                while stack:
+                    g = stack.pop(); island.append(g)
+                    for e in g.edges:
+                        for h in e.link_faces:
+                            if h.index not in seen and h.material_index == leaf:
+                                seen.add(h.index); stack.append(h)
+                if random.random() > THIN[key]:
+                    kill += island
+            bmesh.ops.delete(bm, geom=kill, context="FACES")
+            bm.to_mesh(me); bm.free()
+            log("thinned", d.name, len(me.polygons))
     tri = sum(len(p.vertices) - 2 for d in dups for p in d.data.polygons)
     tgt = TARGET.get(key, 60000)
     if tri > tgt:

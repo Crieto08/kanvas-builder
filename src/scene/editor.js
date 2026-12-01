@@ -74,7 +74,12 @@ export class Editor extends EventTarget {
         const n = o.material.name;
         if (def.print?.includes(n)) targets.print.push(o);
         if (def.screen?.includes(n)) targets.screen.push(o);
-        if (o.material.transparent && o.material.map) { o.material.transparent = false; o.material.alphaTest = 0.45; o.material.side = THREE.DoubleSide; }
+        // only real cut-out foliage gets alpha testing (fabrics flagged as BLEND get holes otherwise)
+        if (o.material.transparent && o.material.map && /leaf|leaves|plant|palm|pritch|dracaena|calathea|tree|bark|branch|la(\.|$)/i.test(o.material.name)) {
+          o.material.transparent = false; o.material.alphaTest = 0.45; o.material.side = THREE.DoubleSide;
+        } else if (o.material.transparent && o.material.opacity >= 0.99) {
+          o.material.transparent = false;
+        }
       });
       if (def.mount === 'wall') this.orientWall(inner, targets.print[0]);
     }
@@ -203,10 +208,16 @@ export class Editor extends EventTarget {
   }
 
   register(def, obj, extra = {}) {
-    const it = { uid: this.uid++, def, obj, print: null, screen: null, tint: null, ...extra };
+    const it = { uid: this.uid++, def, obj, print: null, screen: null, tint: null, included: false, ...extra };
     obj.userData.itemUid = it.uid;
     it.zone = zoneAt(obj.position.x, obj.position.z) || this.v.currentZone;
     this.items.push(it);
+    // ready-made graphic on signs and screens so nothing starts blank
+    if (this.preset) {
+      const pr = extra.printPreset || def.defaultPrint, sc = extra.screenPreset || def.defaultScreen;
+      if (pr && obj.userData.targets.print.length) this.preset(pr).then((c) => c && !it.print && this.setContent(it, 'print', c));
+      if (sc && obj.userData.targets.screen.length) this.preset(sc).then((c) => c && !it.screen && this.setContent(it, 'screen', c));
+    }
     return it;
   }
 
@@ -259,7 +270,7 @@ export class Editor extends EventTarget {
     if (it.def.mount === 'wall') {
       o.position.y = THREE.MathUtils.clamp(o.position.y, 0.4, 3.4);
     } else {
-      o.position.y = 0;
+      o.position.y = it.included ? o.position.y : 0;
       const [x, z, zone] = clampToZones(o.position.x, o.position.z);
       o.position.x = x; o.position.z = z;
       it.zone = zone;
@@ -344,6 +355,9 @@ export class Editor extends EventTarget {
       p: it.obj.position.toArray().map((v) => +v.toFixed(3)),
       r: +it.obj.rotation.y.toFixed(4),
       t: it.tint || undefined,
+      inc: it.included || undefined,
+      pp: it.print?.preset || undefined,
+      sp: it.screen?.preset || undefined,
     }));
   }
 
@@ -355,7 +369,7 @@ export class Editor extends EventTarget {
       obj.position.fromArray(s.p);
       obj.rotation.y = s.r || 0;
       this.root.add(obj);
-      const it = this.register(def, obj);
+      const it = this.register(def, obj, { included: !!s.inc, printPreset: s.pp, screenPreset: s.sp });
       if (s.t) this.setTint(it, s.t);
     }
     this.emit('change');

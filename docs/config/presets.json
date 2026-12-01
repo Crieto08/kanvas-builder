@@ -1,0 +1,79 @@
+{
+ "_note": "Ready-made graphics visitors can pick for any surface. defaults = what each venue surface shows before the visitor changes it (free of charge). Add your own: put a JPG in public/presets/ (+ a small _t.jpg thumbnail) and list it here.",
+ "presets": [
+  {
+   "id": "tv",
+   "name": "Kanvas \u2013 TV (16:9)",
+   "file": "presets/tv.jpg",
+   "thumb": "presets/tv_t.jpg",
+   "aspect": 1.7778
+  },
+  {
+   "id": "touch",
+   "name": "Kanvas \u2013 kiosk (portrait)",
+   "file": "presets/touch.jpg",
+   "thumb": "presets/touch_t.jpg",
+   "aspect": 0.6667
+  },
+  {
+   "id": "vertical_tv",
+   "name": "Kanvas \u2013 vertical",
+   "file": "presets/vertical_tv.jpg",
+   "thumb": "presets/vertical_tv_t.jpg",
+   "aspect": 0.5625
+  },
+  {
+   "id": "banner",
+   "name": "Kanvas \u2013 banner",
+   "file": "presets/banner.jpg",
+   "thumb": "presets/banner_t.jpg",
+   "aspect": 2.4679
+  },
+  {
+   "id": "b_frame",
+   "name": "Kanvas \u2013 B-Frame",
+   "file": "presets/b_frame.jpg",
+   "thumb": "presets/b_frame_t.jpg",
+   "aspect": 0.5
+  },
+  {
+   "id": "left_screen",
+   "name": "Projection \u2013 left",
+   "file": "presets/left_screen.jpg",
+   "thumb": "presets/left_screen_t.jpg",
+   "aspect": 2.7683
+  },
+  {
+   "id": "middle_screen",
+   "name": "Projection \u2013 front",
+   "file": "presets/middle_screen.jpg",
+   "thumb": "presets/middle_screen_t.jpg",
+   "aspect": 2.7458
+  },
+  {
+   "id": "right_screen",
+   "name": "Projection \u2013 right",
+   "file": "presets/right_screen.jpg",
+   "thumb": "presets/right_screen_t.jpg",
+   "aspect": 2.7683
+  },
+  {
+   "id": "floor",
+   "name": "Projection \u2013 floor",
+   "file": "presets/floor.jpg",
+   "thumb": "presets/floor_t.jpg",
+   "aspect": 0.9919
+  }
+ ],
+ "defaults": {
+  "wall_left": "left_screen",
+  "wall_back": "middle_screen",
+  "wall_right": "right_screen",
+  "floor": "floor",
+  "tv_lobby": "tv",
+  "kiosk_lobby": "touch",
+  "banner_lobby": "banner",
+  "frame_1": "vertical_tv",
+  "frame_2": "touch"
+ }
+}

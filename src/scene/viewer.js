@@ -23,13 +23,16 @@ export class Viewer extends EventTarget {
     r.toneMapping = THREE.AgXToneMapping;
     r.toneMappingExposure = 1.15;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.VSMShadowMap;
     r.localClippingEnabled = true;
     host.appendChild(r.domElement);
     r.domElement.classList.add('viewport');
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xcfd6dc);
+    this.fogColor = new THREE.Color(0xd5dbe0);
+    this.scene.background = this.fogColor.clone();
+    this.scene.fog = new THREE.Fog(this.fogColor, 24, 62);
+    this.roomLight = 1;
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.05, 500);
     this.mapCamera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
     this.mode = '3d';
@@ -68,9 +71,10 @@ export class Viewer extends EventTarget {
     d.shadow.mapSize.set(4096, 4096);
     const c = d.shadow.camera;
     c.left = -16; c.right = 16; c.top = 16; c.bottom = -16; c.near = 1; c.far = 40;
-    d.shadow.bias = -0.0004;
+    d.shadow.bias = -0.0006;
     d.shadow.normalBias = 0.02;
-    d.shadow.radius = 4;
+    d.shadow.radius = 9;
+    d.shadow.blurSamples = 16;
     s.add(d, d.target);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRoom = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -80,7 +84,14 @@ export class Viewer extends EventTarget {
 
     // invisible floors that only catch the shadows of placed items
     this.shadowCatchers = [];
-    const mat = new THREE.ShadowMaterial({ opacity: 0.34, depthWrite: false });
+    const mat = new THREE.ShadowMaterial({ opacity: 0.26, depthWrite: false });
+    // endless ground beyond the baked street, fading into the fog
+    const far = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshBasicMaterial({ color: 0x9a9ea2, toneMapped: false }));
+    far.rotation.x = -Math.PI / 2;
+    far.position.set(0, -0.03, -8);
+    far.renderOrder = -5;
+    s.add(far);
+    this.farGround = far;
     for (const k of ZONE_ORDER) {
       const f = ZONES[k].floor;
       const pad = k === 'entrance' ? 3 : 0;
@@ -114,12 +125,15 @@ export class Viewer extends EventTarget {
     if (sky) {
       sky.colorSpace = THREE.SRGBColorSpace;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), new THREE.ShaderMaterial({
-        uniforms: { map: { value: sky } },
+        uniforms: { map: { value: sky }, fogC: { value: this.fogColor } },
         vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: `uniform sampler2D map; varying vec3 vDir;
+        fragmentShader: `uniform sampler2D map; uniform vec3 fogC; varying vec3 vDir;
           void main(){ vec3 d = normalize(vDir);
             vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-            gl_FragColor = texture2D(map, uv);
+            vec4 c = texture2D(map, uv);
+            // hide the far landscape: horizon dissolves into the fog colour
+            float h = smoothstep(-0.02, 0.32, d.y);
+            gl_FragColor = vec4(mix(fogC, c.rgb, h), 1.0);
             #include <colorspace_fragment>
           }`,
         side: THREE.BackSide, depthWrite: false, toneMapped: false,
@@ -141,7 +155,8 @@ export class Viewer extends EventTarget {
         tex.flipY = false;
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-        const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+        const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide });
+        if (z === 'room') this.roomMat = mat;
         gltf.scene.traverse((o) => {
           if (o.isMesh) {
             o.material = mat;
@@ -185,8 +200,18 @@ export class Viewer extends EventTarget {
     } catch (e) { console.warn('foliage', e); }
     tick('foliage');
 
+    try {
+      const g = await this.loadGLB('models/projectors.glb');
+      g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.material.envMapIntensity = 0.6; } });
+      this.projectors = g.scene;
+      this.scene.add(g.scene);
+    } catch (e) { console.warn('projectors', e); }
+    // blackout-curtain hem: hides the ragged bottom edge of the curtain line between lobby and projection room
+    const hem = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 0.5), new THREE.MeshBasicMaterial({ color: 0x060606, toneMapped: false }));
+    hem.position.set(-0.2, 0.26, -0.95);
+    this.scene.add(hem);
     this.specials = {};
-    for (const s of ['banner', 'bframe_entrance']) {
+    for (const s of ['banner']) {
       try {
         const g = await this.loadGLB(`models/special_${s}.glb`);
         g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = false; } });
@@ -204,6 +229,12 @@ export class Viewer extends EventTarget {
       this.cameraPath = await r.json();
     } catch (e) { this.cameraPath = null; }
     tick('data');
+  }
+
+  /** 1 = lights on, lower = dimmed projection room (projection stays full brightness). */
+  setRoomLight(level) {
+    this.roomLight = level;
+    this.dispatchEvent(new CustomEvent('roomlight', { detail: level }));
   }
 
   resize() {
@@ -224,7 +255,9 @@ export class Viewer extends EventTarget {
     this.renderer.clippingPlanes = map ? [this.mapClip] : [];
     if (this.zoneGroups.upper) this.zoneGroups.upper.visible = !map;
     if (this.skyDome) this.skyDome.visible = !map;
-    this.scene.background = new THREE.Color(map ? 0xe9e7e2 : 0xcfd6dc);
+    this.scene.background = map ? new THREE.Color(0xe9e7e2) : this.fogColor.clone();
+    this.scene.fog = map ? null : new THREE.Fog(this.fogColor, 24, 62);
+    if (this.farGround) this.farGround.visible = !map;
     if (map) this.mapNav.fit();
     this.dispatchEvent(new CustomEvent('mode', { detail: mode }));
   }
@@ -271,7 +304,11 @@ export class Viewer extends EventTarget {
     }
     const outside = this.mode === '3d' && ZONES[this.currentZone]?.env === 'sky';
     this.scene.environment = outside ? this.envSky : this.envRoom;
-    this.scene.environmentIntensity = outside ? 0.9 : 0.75;
+    const dim = this.mode === '3d' && this.currentZone === 'room' ? this.roomLight : 1;
+    this.scene.environmentIntensity = (outside ? 0.9 : 0.75) * dim;
+    if (this.roomMat) this.roomMat.color.setScalar(this.mode === 'map' ? 1 : dim);
+    this.sun.intensity = 1.7 * dim;
+    this.hemi.intensity = 0.55 * dim;
     this.renderer.render(this.scene, this.activeCamera);
   }
 

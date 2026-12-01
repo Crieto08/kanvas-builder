@@ -13,20 +13,22 @@ export function computeQuote({ pricing, items, surfaces, booking }) {
   const groups = new Map();
   for (const it of items) {
     const g = groups.get(it.def.id) || { def: it.def, qty: 0, prints: 0 };
-    g.qty++;
-    if (it.print || it.screen) g.prints++;
+    if (!it.included) g.qty++;   // venue's own décor is free (but still removable)
+    if ((it.print && !it.print.preset) || (it.screen && !it.screen.preset)) g.prints++;
     groups.set(it.def.id, g);
   }
   for (const g of groups.values()) {
+    if (g.qty) {
     const rent = g.def.price * g.qty * (perHourItems ? h : 1);
     const setup = (g.def.setup || 0) * g.qty;
     lines.push({ key: 'item:' + g.def.id, label: L(g.def.name), amount: rent + setup,
       note: `${g.qty} ${t('qty')} × ${money(g.def.price, pricing)}${perHourItems ? ` × ${h} h` : ''} ${t('rental')}${setup ? ` + ${t('setup')}` : ''}` });
+    }
     const fee = (pricing.itemPrintFee || 0) * g.prints;
     if (fee) lines.push({ key: 'print:' + g.def.id, label: `${L(g.def.name)} – ${t('printFee')}`, amount: fee, note: `${g.prints} ${t('qty')}` });
   }
   for (const s of surfaces) {
-    if (!s.content) continue;
+    if (!s.content || s.content.preset || (s.slot && s.inactive)) continue;   // ready-made graphics are free
     const p = pricing.surfaces[surfaceKind(s)];
     lines.push({ key: 'surf:' + s.key, label: `${L(s.label)} – ${L(p.label)}`, amount: p.setup });
   }

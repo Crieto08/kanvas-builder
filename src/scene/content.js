@@ -51,6 +51,7 @@ export function fittedTexture(content, surfaceAspect, mode = 'cover') {
 
 /** A tiny generated thumbnail (data URL) for UI lists. */
 export function thumbOf(content) {
+  if (content.thumb) return content.thumb;
   if (content.kind === 'image') return content.url;
   try {
     const c = document.createElement('canvas');
@@ -58,4 +59,25 @@ export function thumbOf(content) {
     c.getContext('2d').drawImage(content.video, 0, 0, 160, 90);
     return c.toDataURL('image/jpeg', 0.7);
   } catch { return ''; }
+}
+
+const presetCache = new Map();
+/** Load a ready-made graphic (public/presets) as content. Cached; marked preset = no custom-graphic fee. */
+export function contentFromPreset(p, url) {
+  if (!presetCache.has(p.id)) {
+    presetCache.set(p.id, new Promise((res, rej) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const texture = new THREE.Texture(img);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 8;
+        texture.needsUpdate = true;
+        res({ kind: 'image', url, name: p.name, texture, aspect: img.naturalWidth / img.naturalHeight, preset: p.id, thumb: url.replace(/\.jpg$/, '_t.jpg') });
+      };
+      img.onerror = rej;
+      img.src = url;
+    }));
+  }
+  return presetCache.get(p.id);
 }
