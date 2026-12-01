@@ -89,11 +89,14 @@ a fotó kavicsos terébe fut ki. Fájlok: `public/textures/sky.jpg` (4K, hátté
 `sky_env.hdr` (kis HDR, a valós idejű tárgyak megvilágítása). Elforgatás: `SKY_YAW` a `src/scene/viewer.js` tetején;
 a talaj méretaránya: `H` ugyanott. Új HDRI-hoz ugyanígy kell előállítani a három fájlt.
 
-### Sikátor
+### Utca
 
-A valódi Kanvas egy sétálóutcában áll: `src/scene/alley.js` építi fel a két oldalsó üzletsort, a homlokzattal
-egy síkban álló szomszéd egységeket és a fényfüzéreket. Szélesség: `ALLEY.xIn` (a járható terület a
-`src/data/zones.js` `WALKABLE` első téglalapja – a kettőt együtt kell állítani).
+A valódi Kanvas egy hosszú, keskeny sétálóutca utolsó egysége. `src/scene/alley.js` (`STREET`) építi fel:
+a Kanvas melletti üzletsort (+x felé), a szemközti sort, a Kanvas melletti keskeny bejárót, az utcát lezáró
+falat és a fényfüzéreket. A sült térkövön túl a burkolat a `textures/paving.jpg` csempe (a sült térkőből
+kivágva, világkoordinátához igazítva, így nincs varrat; előállítás: `_pipeline/glbfix/pave.mjs`).
+Az utca szélessége `STREET.zO`; a járható terület a `src/data/zones.js` `WALKABLE` első két téglalapja –
+a kettőt együtt kell állítani.
 
 ### Homlokzat-javítás (exterior GLB)
 

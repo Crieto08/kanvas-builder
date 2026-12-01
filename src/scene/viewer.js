@@ -7,7 +7,7 @@ import { ZONES, ZONE_ORDER, zoneAt } from '../data/zones.js';
 import { FirstPersonNav, MapNav } from './navigation.js';
 import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { buildAlley } from './alley.js';
+import { buildStreet } from './alley.js';
 import { MOBILE } from '../device.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -236,7 +236,6 @@ export class Viewer extends EventTarget {
         });
         gltf.scene.name = 'ENV_' + z;
         this.zoneGroups[z] = gltf.scene;
-        if (z === 'ground') this.addPlazaEdge(gltf.scene);
         if (z === 'exterior') this.addFacadeBand();
         this.scene.add(gltf.scene);
       } catch (e) {
@@ -278,7 +277,7 @@ export class Viewer extends EventTarget {
       this.scene.add(g.scene);
     } catch (e) { console.warn('projectors', e); }
     this.addSideWall();
-    this.alley = buildAlley(this.scene);
+    this.street = buildStreet(this.scene, this.texLoader, asset);
     // blackout-curtain hem: hides the ragged bottom edge of the curtain line between lobby and projection room
     const hem = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 0.5), new THREE.MeshBasicMaterial({ color: 0x060606, toneMapped: false }));
     hem.position.set(-0.2, 0.26, -0.95);
