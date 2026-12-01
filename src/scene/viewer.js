@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ZONES, ZONE_ORDER, zoneAt } from '../data/zones.js';
 import { FirstPersonNav, MapNav } from './navigation.js';
+import { buildSurroundings } from './surroundings.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -86,7 +87,7 @@ export class Viewer extends EventTarget {
     this.shadowCatchers = [];
     const mat = new THREE.ShadowMaterial({ opacity: 0.26, depthWrite: false });
     // endless ground beyond the baked street, fading into the fog
-    const far = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshBasicMaterial({ color: 0x9a9ea2, toneMapped: false }));
+    const far = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshBasicMaterial({ color: 0x7d8084, toneMapped: false }));
     far.rotation.x = -Math.PI / 2;
     far.position.set(0, -0.03, -8);
     far.renderOrder = -5;
@@ -206,6 +207,7 @@ export class Viewer extends EventTarget {
       this.projectors = g.scene;
       this.scene.add(g.scene);
     } catch (e) { console.warn('projectors', e); }
+    this.surroundings = buildSurroundings(this.scene);
     // blackout-curtain hem: hides the ragged bottom edge of the curtain line between lobby and projection room
     const hem = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 0.5), new THREE.MeshBasicMaterial({ color: 0x060606, toneMapped: false }));
     hem.position.set(-0.2, 0.26, -0.95);

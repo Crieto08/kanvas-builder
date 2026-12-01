@@ -50,7 +50,7 @@ async function boot() {
       try { localStorage.setItem(KEY, JSON.stringify({ ...state, items: editor.serialize(), surfaces: surfaces.serialize() })); } catch {}
     }, 300);
   };
-  const ui = new UI({ viewer, editor, surfaces, catalog, pricing, availability, presets, defaults, state, save });
+  const ui = new UI({ viewer, editor, surfaces, catalog, pricing, availability, presets, specs: presetCfg.specs, defaults, state, save });
 
   // venue surfaces start with the ready-made graphics (or what the visitor picked last time)
   const ss = saved.surfaces;

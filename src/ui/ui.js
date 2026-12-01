@@ -13,8 +13,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const TINTS = ['#f2f1ee', '#1b1b1d', '#8e1018', '#d27d2d', '#e9c46a', '#6b8f71', '#355c7d', '#5c6670', '#b3121d', '#7b2cbf'];
 
 export class UI {
-  constructor({ viewer, editor, surfaces, catalog, pricing, availability, presets, defaults, state, save }) {
-    Object.assign(this, { viewer, editor, surfaces, catalog, pricing, availability, presets, defaults, state, save });
+  constructor({ viewer, editor, surfaces, catalog, pricing, availability, presets, specs, defaults, state, save }) {
+    Object.assign(this, { viewer, editor, surfaces, catalog, pricing, availability, presets, specs, defaults, state, save });
     this.root = $('#ui');
     this.tab = 'items';
     this.filterZone = true;
@@ -234,6 +234,23 @@ export class UI {
     }
   }
 
+  /** "Recommended 3322 × 1200 px · 2.77:1 · JPG/PNG or MP4" */
+  specHtml(px, video = true) {
+    if (!px) return '';
+    const [w, h] = px, r = w / h;
+    const ratio = Math.abs(r - 16 / 9) < 0.02 ? '16:9' : Math.abs(r - 9 / 16) < 0.02 ? '9:16' : r >= 1 ? `${r.toFixed(2)}:1` : `1:${(1 / r).toFixed(2)}`;
+    return `<span class="spec">${icon('image', 12)} ${t('recommended2')} <b>${w} × ${h} px</b> · ${ratio} · ${video ? 'JPG/PNG/MP4' : 'JPG/PNG'}</span>`;
+  }
+
+  itemSpec(it, slot) {
+    const m = it.obj.userData.targets[slot]?.[0];
+    const fixed = { bf_entrance: [1000, 2000], bf_one: [1000, 2000], bf_wall: [2000, 2000], kiosk: [1000, 1690] }[it.def.id];
+    if (fixed) return fixed;
+    const a = m?.userData.aspect;
+    if (!a) return null;
+    return a >= 1 ? [2000, Math.round(2000 / a)] : [Math.round(2000 * a), 2000];
+  }
+
   presetStrip(attr, key, current) {
     return `<div class="presets">${this.presets.map((p) => `<button class="pthumb ${current === p.id ? 'on' : ''}" ${attr}="${key}" data-preset="${p.id}" title="${esc(p.name)}"><img src="${asset(p.thumb)}" alt="${esc(p.name)}" loading="lazy"/></button>`).join('')}</div>`;
   }
@@ -254,7 +271,8 @@ export class UI {
             <div class="surf-thumb">${s.content ? `<img src="${thumbOf(s.content)}" alt=""/>` : icon('image', 20)}${s.content?.kind === 'video' ? '<b>▶</b>' : ''}</div>
             <div class="surf-main">
               <strong>${esc(L(s.label))}</strong>
-              <small>${s.content ? esc(s.content.name) + (s.content.preset ? ` · ${t('free')}` : ` · ${money(fee(s), this.pricing)}`) : t('noContent')}</small>
+              <small>${s.content ? esc(s.content.name) + (s.content.preset ? ` · ${t('freeGfx')}` : ` · ${money(fee(s), this.pricing)}`) : t('noContent')}</small>
+              ${this.specHtml(this.specs?.[s.key], s.content?.kind === 'video' || s.kind !== 'print')}
               <div class="surf-actions">
                 <button class="mini" data-up="${s.key}">${icon('upload', 14)}${t('uploadOwn')}</button>
                 ${s.content && !s.meshes ? `<select class="mini" data-fit="${s.key}"><option value="cover" ${s.fit === 'cover' ? 'selected' : ''}>${t('fitCover')}</option><option value="stretch" ${s.fit === 'stretch' ? 'selected' : ''}>${t('fitStretch')}</option></select>` : ''}
@@ -402,6 +420,7 @@ export class UI {
   slotHtml(it, slot, label) {
     const c = it[slot];
     return `<div class="insp-sec"><label>${label} <small>${t('customFee')} +${money(this.pricing.itemPrintFee || 0, this.pricing)}</small></label>
+      ${this.specHtml(this.itemSpec(it, slot), slot === 'screen')}
       <div class="slot">${c ? `<img src="${thumbOf(c)}" alt=""/><span>${esc(c.name)}</span>` : `<span class="muted">${t('noContent')}</span>`}
       <button class="mini" data-slot="${slot}">${icon('upload', 14)}${t('uploadOwn')}</button>
       ${c ? `<button class="mini danger" data-slotclear="${slot}">${icon('x', 14)}</button>` : ''}</div>

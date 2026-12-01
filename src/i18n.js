@@ -45,6 +45,7 @@ const STR = {
   printFee: 'custom graphic',
   rental: 'rental',
   goZone: 'Go here',
+  freeGfx: 'Free', recommended2: 'Recommended',
   uploadOwn: 'Upload own', customFee: 'own graphic',
   roomLights: 'Room lights', light_auto: 'Auto', light_on: 'On', light_dim: 'Dim', light_off: 'Off',
   lobbyWall: 'Feature wall', wall_banner: 'Banner', wall_none: 'Nothing', wall_frames: '2 framed pictures',

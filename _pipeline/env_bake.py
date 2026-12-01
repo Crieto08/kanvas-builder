@@ -56,7 +56,7 @@ DEFAULTS = {
     "dracaena": ("dracaena", ["House Plant Dracaena Lemon Lime"]),
 }
 DEFAULT_OBJS = {n: k for k, (_, ns) in DEFAULTS.items() for n in ns}
-REMOVE = {"Falling Plant", "Base LEAF", "Steam1", "Steam2", "Steam3", "Steam4", "Steam5"}
+REMOVE = {"Plane.003", "Falling Plant", "Base LEAF", "Steam1", "Steam2", "Steam3", "Steam4", "Steam5"}
 SPECIAL = {"simply_cloth__0": "banner"}
 GLASS_MATS = ("Glass Clear", "Glass - Optimized", "Glass Safety")
 
@@ -163,13 +163,14 @@ def prep():
             bpy.data.objects.remove(o); continue
         if o.name in DEFAULT_OBJS:
             o.hide_render = True; groups["defaults"].append(o.name); continue
-        if o.name.startswith("Object_"):   # projectors -> real-time materials
+        if o.name.startswith("Object_") or o.name == "Cube.005":   # projectors + kiosk -> real-time materials
             groups["projectors"].append(o.name); continue
         if is_catalog(o):
             o.hide_render = True; groups["catalog"].append(o.name); continue
         mn, mx = wbbox(o)
         c = (mn + mx) / 2
         whole_out = mx.x < CROP["x0"] or mn.x > CROP["x1"] or mn.y > CROP["y1"] or mx.y < CROP["y0"]
+        whole_out = whole_out or (mn.x > 5.95 and o.name != "Plane")   # neighbouring unit
         if whole_out:
             bpy.data.objects.remove(o); continue
         if o.name in FOLIAGE:
@@ -210,7 +211,7 @@ def prep():
               ((BX0, 0, 0), (1, 0, 0)), ((BX1, 0, 0), (1, 0, 0)),
               ((CROP["x0"], 0, 0), (1, 0, 0)), ((CROP["x1"], 0, 0), (1, 0, 0)),
               ((0, CROP["y1"], 0), (0, 1, 0)), ((6.4, 0, 0), (1, 0, 0)), ((-6.45, 0, 0), (1, 0, 0)),
-              ((0, 6.55, 0), (0, 1, 0))]
+              ((0, 6.55, 0), (0, 1, 0)), ((5.95, 0, 0), (1, 0, 0))]
     zcols = {z: coll("Z_" + z) for z in ZONE_RES}
     split_count = 0
     for n in list(groups["bake"]):
@@ -237,7 +238,8 @@ def prep():
         dead = []
         for f in bm.faces:
             p = mw @ f.calc_center_median()
-            if not in_crop(p):
+            # drop the neighbouring unit (its facade overlaps Kanvas' own) – a clean block replaces it on the web
+            if not in_crop(p) or (n != "Plane" and p.x > 5.95):
                 dead.append(f); continue
             z = "ground" if n == "Plane" else zone_of(p)
             fz.setdefault(z, []).append(f.index)
@@ -467,6 +469,12 @@ def bake():
         for m in mats:
             m.use_nodes = True
             nt = m.node_tree
+            # metals bake black in a diffuse-only lightmap -> bake them as their matte base colour
+            for n in nt.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    for l in list(n.inputs["Metallic"].links):
+                        nt.links.remove(l)
+                    n.inputs["Metallic"].default_value = 0.0
             tn = nt.nodes.get("__bake_tex") or nt.nodes.new("ShaderNodeTexImage")
             tn.name = "__bake_tex"
             tn.image = img
@@ -565,6 +573,7 @@ def export():
         gltf_export(os.path.join(OUT_MODELS, "glass.glb"), gl, materials="PLACEHOLDER")
     pr = [bpy.data.objects[n] for n in groups.get("projectors", []) if n in bpy.data.objects]
     if pr:
+        shrink_images(pr, 1024)
         gltf_export(os.path.join(OUT_MODELS, "projectors.glb"), pr, materials="EXPORT")
     fo = [bpy.data.objects[n] for n in groups["foliage"] if n in bpy.data.objects]
     shrink_images(fo, 1024)

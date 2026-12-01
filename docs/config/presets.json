@@ -1,5 +1,5 @@
 {
- "_note": "Ready-made graphics visitors can pick for any surface. defaults = what each venue surface shows before the visitor changes it (free of charge). Add your own: put a JPG in public/presets/ (+ a small _t.jpg thumbnail) and list it here.",
+ "_note": "Ready-made graphics visitors can pick for any surface. defaults = what each venue surface shows before the visitor changes it (free of charge). Add your own: put a JPG in public/presets/ (+ a small _t.jpg thumbnail) and list it here. specs = recommended upload size in pixels per surface (shown in the Graphics panel).",
  "presets": [
   {
    "id": "tv",
@@ -75,5 +75,43 @@
   "banner_lobby": "banner",
   "frame_1": "vertical_tv",
   "frame_2": "touch"
+ },
+ "specs": {
+  "wall_left": [
+   3322,
+   1200
+  ],
+  "wall_back": [
+   3295,
+   1200
+  ],
+  "wall_right": [
+   3322,
+   1200
+  ],
+  "floor": [
+   3295,
+   3322
+  ],
+  "tv_lobby": [
+   1920,
+   1080
+  ],
+  "kiosk_lobby": [
+   1000,
+   1690
+  ],
+  "banner_lobby": [
+   1920,
+   778
+  ],
+  "frame_1": [
+   1500,
+   1980
+  ],
+  "frame_2": [
+   1500,
+   1980
+  ]
  }
 }

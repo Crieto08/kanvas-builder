@@ -304,3 +304,7 @@ select.mini { appearance: auto; }
 .row-actions.wide { margin-top: 16px; }
 .row-actions.wide .ghost-btn { flex: 1; justify-content: center; }
 .inspector { max-height: calc(100vh - 200px); overflow-y: auto; }
+
+.spec { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); background: #f3f2ee; border-radius: 6px; padding: 3px 7px; margin: 2px 0 6px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.spec b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.insp-sec .spec { margin-bottom: 7px; }
